@@ -1,15 +1,8 @@
-import { lazy, Suspense, useState } from '@lynx-js/react';
-import {
-  ActionRow,
-  ActionRowContent,
-  GlobalPropsPanel,
-  Section,
-} from './components';
-import { CustomFloatingButton } from './components/CustomFloatingButton';
+import { useState } from '@lynx-js/react';
+import { ActionRow, ActionRowContent, Section } from './components';
+import { DevTool } from './DevTool';
 import { usePressFeedback } from './hooks/usePressFeedback';
 import './App.css';
-
-const LynxConsole = lazy(() => import('lynx-console'));
 
 const App = () => {
   const [customFloatingButton, setCustomFloatingButton] = useState(false);
@@ -292,37 +285,10 @@ const App = () => {
         </list>
       </view>
 
-      <Suspense fallback={<text>Loading...</text>}>
-        <LynxConsole
-          // overlay 는 내비게이션 바 영역까지 덮어서 그만큼 아래 여백을 둬요
-          safeAreaInsetBottom={useOverlay ? '34px' : '0px'}
-          theme="light"
-          useOverlay={useOverlay}
-          renderFloatingButton={
-            customFloatingButton &&
-            (({ open }) => <CustomFloatingButton open={open} />)
-          }
-          initialPosition={{ right: 30, bottom: 200 }}
-          customTabs={[
-            {
-              // 서식을 적용한 텍스트가 "track " 으로 시작하는 콘솔 로그만 모아 보여줘요
-              key: 'track',
-              label: 'Track',
-              filter: /^track /,
-            },
-            {
-              // lynx.__globalProps 를 통째로 펼쳐 보여주는 콘텐츠 탭이에요
-              key: 'debug',
-              label: 'Debug',
-              renderContent: () => (
-                <view className="app-debugPanel">
-                  <GlobalPropsPanel />
-                </view>
-              ),
-            },
-          ]}
-        />
-      </Suspense>
+      <DevTool
+        useOverlay={useOverlay}
+        customFloatingButton={customFloatingButton}
+      />
     </view>
   );
 };

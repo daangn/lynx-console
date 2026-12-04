@@ -28,7 +28,7 @@
     "dev": "tsdown --watch"
   },
   "devDependencies": {
-    "@lynx-js/react": "^0.117.0",
+    "@lynx-js/react": "^0.129.4",
     "@lynx-js/types": "^3.9.0",
     "@types/react": "^18.3.28",
     "tsdown": "^0.20.1",

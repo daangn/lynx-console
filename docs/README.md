@@ -57,5 +57,5 @@ yarn build:site
 | Build output directory | `docs/doc_build` |
 | 환경변수 `ASSET_PREFIX` | `https://lynx-console.pages.dev/` |
 
-`ASSET_PREFIX`는 빌드 타임에 Lynx 번들에 박혀요. 없으면 `example/lynx.config.ts`의
-`getLocalIP()` 폴백이 들어가서 배포된 번들의 async chunk 로딩이 깨져요.
+`ASSET_PREFIX`는 빌드 타임에 Lynx 번들에 박혀요. 없으면 `example/rsbuild.config.ts`의
+`getLocalIP()` 폴백이 들어가서 배포된 번들의 lazy bundle 로딩이 깨져요.

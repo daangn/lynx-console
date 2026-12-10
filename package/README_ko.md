@@ -58,7 +58,7 @@ yarn add -D @types/react
 
 ### 0. 빌드 설정 (필수)
 
-`lynx.config.ts`에 다음을 추가해요:
+`rsbuild.config.ts`에 다음을 추가해요. Rspeedy를 쓰고 있다면 `lynx.config.ts`에 넣어요:
 
 ```typescript
 export default defineConfig({

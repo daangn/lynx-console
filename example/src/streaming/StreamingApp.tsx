@@ -1,10 +1,9 @@
-import { lazy, Suspense, useState } from '@lynx-js/react';
+import { useState } from '@lynx-js/react';
 import { ActionRow, Section } from '../components';
+import { DevTool } from '../DevTool';
 import '../App.css';
 
-const LynxConsole = lazy(() => import('lynx-console'));
-
-// 이 엔트리는 lynx.config.ts 에서 enableFetchAPIStandardStreaming 을 켜서,
+// 이 엔트리는 rsbuild.config.ts 에서 enableFetchAPIStandardStreaming 을 켜서,
 // 응답에 lynxExtension.streamingId 가 붙고 body.getReader() 로 chunk 를 받아요
 const SSE_URL = `${__SSE_SERVER_URL__}/sse`;
 
@@ -98,12 +97,7 @@ const StreamingApp = () => {
         </Section>
       </scroll-view>
 
-      <Suspense fallback={<text>Loading...</text>}>
-        <LynxConsole
-          theme="light"
-          initialPosition={{ right: 30, bottom: 200 }}
-        />
-      </Suspense>
+      <DevTool />
     </view>
   );
 };

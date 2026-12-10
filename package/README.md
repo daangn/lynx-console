@@ -57,7 +57,7 @@ yarn add -D @types/react
 
 ### 0. Configure Build (Required)
 
-Add the following to your `lynx.config.ts`:
+Add the following to your `rsbuild.config.ts` (`lynx.config.ts` if you still use Rspeedy):
 
 ```typescript
 export default defineConfig({

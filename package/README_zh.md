@@ -57,7 +57,7 @@ yarn add -D @types/react
 
 ### 0. 配置构建（必需）
 
-在 `lynx.config.ts` 里加上：
+在 `rsbuild.config.ts` 里加上（仍在使用 Rspeedy 的话，加在 `lynx.config.ts` 里）：
 
 ```typescript
 export default defineConfig({

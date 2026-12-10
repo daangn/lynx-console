@@ -8,7 +8,7 @@ Lynx 앱에 넣는 인앱 개발자 콘솔(`lynx-console`)과, 예제 앱 · 문
 | 경로 | 이름 | 역할 |
 | --- | --- | --- |
 | `package/` | `lynx-console` | npm 에 배포하는 라이브러리. tsdown 으로 빌드해요 |
-| `example/` | `lynx-console-test` | 예제 앱. rspeedy 로 lynx / web 두 environment 를 빌드하고, `example/web` 은 브라우저용 `<lynx-view>` 호스트 셸이에요 |
+| `example/` | `lynx-console-test` | 예제 앱. Rsbuild(`pluginReactLynx`)로 lynx / web 두 environment 를 빌드하고, `example/web` 은 브라우저용 `<lynx-view>` 호스트 셸이에요 |
 | `docs/` | `lynx-console-docs` | Rspress 문서 사이트. 예제 번들을 같이 담아 한 도메인에서 서빙해요 |
 
 ## 커맨드
@@ -61,12 +61,12 @@ yarn format         # biome 자동 수정
 | Build output directory | `docs/doc_build` |
 | 환경변수 `ASSET_PREFIX` | `https://lynx-console.pages.dev/` |
 
-`ASSET_PREFIX` 는 빌드 타임에 Lynx 번들에 박혀요. 빠지면 `example/lynx.config.ts` 의
-`getLocalIP()` 폴백이 들어가 배포본의 async chunk 로딩이 깨져요.
+`ASSET_PREFIX` 는 빌드 타임에 Lynx 번들에 박혀요. 빠지면 `example/rsbuild.config.ts` 의
+`getLocalIP()` 폴백이 들어가 배포본의 lazy bundle 로딩이 깨져요.
 
 ## 주의할 점
 
-- `example/lynx.config.ts` 의 `source.include` 에 경로 의존 정규식(`/lynx-console/` 같은)을
+- `example/rsbuild.config.ts` 의 `source.include` 에 경로 의존 정규식(`/lynx-console/` 같은)을
   쓰지 않아요. 클론 디렉터리 이름에 우연히 매칭돼 로컬만 통과하고 CI 에서 깨져요.
   `path.resolve(__dirname, ...)` 나 `[\\/]node_modules[\\/]<pkg>[\\/]` 형태로 써요.
 - `package/**` 를 고치면 changeset 이 필요해요 (CI 가 검사해요). `yarn changeset` 으로 만들어요.

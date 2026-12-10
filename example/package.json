@@ -3,29 +3,28 @@
   "version": "0.0.25",
   "type": "module",
   "scripts": {
-    "build": "rspeedy build",
+    "build": "rsbuild build",
     "build:web": "rsbuild build -c web/rsbuild.config.mjs",
     "check": "biome check --write",
-    "dev": "rspeedy dev",
+    "dev": "rsbuild dev",
     "format": "biome format --write",
-    "preview": "rspeedy preview",
+    "preview": "rsbuild preview",
     "sse-server": "node scripts/sse-server.mjs"
   },
   "dependencies": {
-    "@lynx-js/lynx-core": "0.1.3",
-    "@lynx-js/react": "^0.117.0",
-    "@lynx-js/web-core": "0.19.7",
-    "@lynx-js/web-elements": "0.11.1",
-    "lynx-console": "workspace:*"
+    "@lynx-js/lynx-core": "0.1.4",
+    "@lynx-js/react": "^0.129.4",
+    "@lynx-js/web-core": "0.26.9",
+    "lynx-console": "workspace:*",
+    "tslib": "^2.8.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.3",
-    "@lynx-js/qrcode-rsbuild-plugin": "^0.4.6",
-    "@lynx-js/react-rsbuild-plugin": "^0.13.0",
-    "@lynx-js/rspeedy": "^0.13.3",
+    "@lynx-js/qrcode-rsbuild-plugin": "^0.7.4",
+    "@lynx-js/react-rsbuild-plugin": "^0.22.4",
     "@lynx-js/types": "^4.2.1",
-    "@rsbuild/core": "^1.7.3",
-    "@rsbuild/plugin-type-check": "1.3.3",
+    "@rsbuild/core": "^2.3.5",
+    "@rsbuild/plugin-type-check": "^1.6.1",
     "@types/react": "^18.3.28",
     "typescript": "~5.9.3"
   },

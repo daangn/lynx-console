@@ -20,7 +20,7 @@ function collectHtml(dir, base = "") {
       if (
         entry.name === "static" ||
         entry.name === "demo" ||
-        entry.name === "async"
+        entry.name === "lazy-bundle"
       )
         continue;
       routes.push(...collectHtml(path.join(dir, entry.name), rel));

@@ -4,7 +4,7 @@
 //   /                      docs (rspress)
 //   /main.lynx.bundle      Lynx Explorer 로 열 수 있는 예제 번들
 //   /main.web.bundle       Lynx Web Platform 용 예제 번들
-//   /async/*.bundle        lynx-console lazy chunk
+//   /lazy-bundle/*.bundle  lynx-console lazy chunk
 //   /demo/                 <lynx-view> 호스트 셸 (문서에 iframe 으로 임베드)
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -87,7 +87,8 @@ async function main() {
 
   buildWebShell();
 
-  rmrf(path.join(publicDir, "async"));
+  rmrf(path.join(publicDir, "async")); // Rspeedy 시절 lazy chunk 경로
+  rmrf(path.join(publicDir, "lazy-bundle"));
   rmrf(path.join(publicDir, "demo"));
   for (const name of fs.readdirSync(publicDir)) {
     if (name.endsWith(".bundle")) rmrf(path.join(publicDir, name));

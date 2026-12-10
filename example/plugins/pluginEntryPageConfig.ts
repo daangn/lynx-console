@@ -1,4 +1,4 @@
-import type { RsbuildPlugin } from '@lynx-js/rspeedy';
+import type { RsbuildPlugin } from '@rsbuild/core';
 
 type EntryPageConfig = Record<string, Record<string, unknown>>;
 

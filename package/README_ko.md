@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/d231bdf5-71bb-483f-9bdb-5843279c1308
 - **탭 자동 숨김** — 초기화된 모니터의 탭만 표시되고, 초기화하지 않은 모니터의 탭은 표시되지 않아요
 - **필터 탭** — 탭을 켜서 그 탭의 항목만 볼 수 있어요. 다른 탭을 누르면 바로 바뀌고, 아무것도 안 켜면 전부 보이고, 켜진 탭을 다시 누르면 꺼져요
 - **커스텀 탭** — `customTabs` prop으로 직접 만든 탭을 추가하거나, `filter`를 줘서 보고 싶은 콘솔 로그만 모아 볼 수 있어요
-- **Lynx DevTool 연동** — 네트워크 요청과 FCP를 요약 한 줄과 엔트리로 콘솔에도 찍어서, Network 패널이 없는 Lynx DevTool에서도 볼 수 있어요.
+- **Lynx DevTool 연동** — 네트워크 요청과 성능 기록을 `globalThis.__LYNX_CONSOLE__.state`에 둬서, Network 패널이 없는 Lynx DevTool 콘솔에서도 바로 꺼내 볼 수 있어요.
 - **라이트/다크 모드** 를 지원해요
 
 ## 설치
@@ -172,7 +172,11 @@ console.log("%ctrack%c screen_view", "color:#db2777;font-weight:bold", "", { scr
 
 ### Lynx DevTool에서 보기
 
-Lynx DevTool에는 Network 패널이 없어서, 완료된 요청마다 `%c`로 꾸민 `GET 200 https://… 123ms` 한 줄과 엔트리 객체를, 성능 엔트리는 `pipeline loadBundle FCP 812.34ms`를 콘솔에도 찍어요. 콘솔에서는 Network · Perf 탭과 같은 행으로 그려져요. `initNetworkMonitor({ console: "plain" })`이면 스타일 없는 텍스트로(logcat, CI), `{ console: false }`면 안 찍어요. 이 줄만 탭에 모으려면 `filter: isNetworkLog`를 써요.
+Lynx DevTool에는 Network 패널이 없어요. AI 에이전트가 DevTool MCP로 요청 기록을 보게 하려면 아래 코드를 실행해요.
+
+```js
+globalThis.__LYNX_CONSOLE__.state.networks
+```
 
 ### 보관 개수 조정하기
 

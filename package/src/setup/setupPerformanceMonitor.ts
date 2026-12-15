@@ -1,17 +1,7 @@
 import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
 import { MAX_PERFORMANCE_ENTRIES, pushCapped } from "../shared/limits";
-import type {
-  MonitorConsoleOptions,
-  PerformanceEntryData,
-  PerformanceEntryType,
-} from "../types";
-import {
-  formatBrandConsoleArgs,
-  formatPerformanceConsoleArgs,
-  formatPerformancePlain,
-} from "../utils/consoleStyle";
-import { extractFcpMetrics } from "../utils/extractFcp";
-import { emitMonitorLog } from "./setupLogMonitor";
+import type { PerformanceEntryData, PerformanceEntryType } from "../types";
+import { formatBrandConsoleArgs } from "../utils/consoleStyle";
 
 type PerformanceListener = (entry: PerformanceEntryData) => void;
 
@@ -34,25 +24,8 @@ const addPerformanceEntry = (entry: PerformanceEntryData): void => {
   });
 };
 
-// 모든 성능 엔트리를 "pipeline loadBundle FCP 812.34ms" 한 줄과 엔트리 객체로 console 에 찍어요
-const emitPerformanceLog = (
-  entry: PerformanceEntryData,
-  plain: boolean,
-): void => {
-  const metrics = extractFcpMetrics(entry);
-  const fcp = metrics?.totalFcp ?? metrics?.lynxFcp ?? metrics?.fcp;
-  const summary = plain
-    ? [formatPerformancePlain(entry, fcp?.duration)]
-    : formatPerformanceConsoleArgs(entry, fcp?.duration);
-  emitMonitorLog("info", [...summary, entry]);
-};
-
-export const initPerformanceMonitor = (options?: MonitorConsoleOptions) => {
+export const initPerformanceMonitor = () => {
   "background only";
-
-  const consoleMode = options?.console ?? true;
-  const emitToConsole = consoleMode !== false;
-  const plainConsole = consoleMode === "plain";
 
   if (!lynx.performance) {
     console.warn(
@@ -87,7 +60,6 @@ export const initPerformanceMonitor = (options?: MonitorConsoleOptions) => {
     };
 
     addPerformanceEntry(performanceEntry);
-    if (emitToConsole) emitPerformanceLog(performanceEntry, plainConsole);
   });
 
   observer.observe([

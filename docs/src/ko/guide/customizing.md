@@ -76,7 +76,7 @@ import { isNetworkLog } from 'lynx-console';
 {
   key: 'net',
   label: 'Net',
-  filter: isNetworkLog, // 네트워크 모니터가 찍은 줄만
+  filter: isNetworkLog, // 네트워크 행만
   renderEntry: (entry) => <text>{String(entry.args[0])}</text>,
 }
 ```

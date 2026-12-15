@@ -45,18 +45,18 @@ description: props, handle, 모니터 초기화 함수예요.
 
 | 함수 | 설명 |
 | --- | --- |
-| `initLogMonitor()` | `console.log`, `console.error` 등을 캡처해요. |
+| `initLogMonitor(options?)` | `console.log`, `console.error` 등을 캡처해요. |
 | `initMainThreadConsole()` | 메인 스레드의 콘솔 출력을 캡처해요. `initLogMonitor()`가 먼저 필요해요. |
 | `initNetworkMonitor(options?)` | `fetch` 요청을 가로채서 기록해요. |
-| `initPerformanceMonitor(options?)` | 성능 지표를 수집해요. |
+| `initPerformanceMonitor()` | 성능 지표를 수집해요. |
 
 초기화한 모니터의 탭만 렌더돼요. 켠 탭이 하나도 없으면 전부 보여줘요.
 
-`options.console`(기본값 `true`)을 켜두면 수집한 엔트리를 `%c`로 꾸민 요약 한 줄과 엔트리 객체로 콘솔에도 찍어서, Lynx DevTool 에서 볼 수 있어요. `"plain"`은 스타일 없는 텍스트로 찍고, `false`는 안 찍어요. [Lynx DevTool](/ko/guide/devtool)을 참고해요.
+`initLogMonitor({ maxLogs })`, `initNetworkMonitor({ maxNetworks })`로 남길 로그 · 요청 개수를 바꿀 수 있어요(기본 500 · 200). 모니터는 모은 기록을 콘솔에 찍지 않아요. `globalThis.__LYNX_CONSOLE__.state`에서 직접 읽어요. [Lynx DevTool](/ko/guide/devtool)을 참고해요.
 
 ## `isNetworkLog(entry)` / `isPerformanceLog(entry)`
 
-`LogEntry`가 네트워크 모니터 또는 성능 모니터가 찍은 줄인지 돌려줘요. 필터 탭에 `filter: isNetworkLog`로 쓰려고 있어요.
+`LogEntry`가 Log 탭이 모니터 기록으로 그린 네트워크 · 성능 행인지 돌려줘요. 필터 탭에 `filter: isNetworkLog`로 쓰려고 있어요.
 
 ## `useFloatingButtonDrag`
 

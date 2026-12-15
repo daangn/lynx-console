@@ -37,7 +37,7 @@ https://github.com/user-attachments/assets/d231bdf5-71bb-483f-9bdb-5843279c1308
 - **标签页自动隐藏** — 只显示已初始化的监视器对应的标签页，没有初始化的不会出现
 - **筛选标签页** — 选中一个标签页，只查看它的条目。点另一个标签页会直接切换；一个都不选时显示全部，再点一次已选中的就取消
 - **自定义标签页** — 通过 `customTabs` prop 添加自己的标签页，或者给标签页一个 `filter`，只看你关心的控制台日志
-- **对 Lynx DevTool 友好** — 网络请求和 FCP 也会以一行摘要加 entry 的形式打印到控制台，所以在没有 Network 面板的 Lynx DevTool 里也能看到。
+- **对 Lynx DevTool 友好** — 网络请求和性能记录保存在 `globalThis.__LYNX_CONSOLE__.state` 里，在没有 Network 面板的 Lynx DevTool 控制台里也能直接读取。
 - 支持**浅色/深色主题**
 
 ## 安装
@@ -171,7 +171,11 @@ console.log("%ctrack%c screen_view", "color:#db2777;font-weight:bold", "", { scr
 
 ### 在 Lynx DevTool 里查看
 
-Lynx DevTool 没有 Network 面板，所以每个完成的请求也会打印一行带 `%c` 样式的 `GET 200 https://… 123ms` 和 entry 对象，每条性能 entry 打印为 `pipeline loadBundle FCP 812.34ms`。在控制台里，它们渲染成和 Network、Perf 标签页相同的条目。`initNetworkMonitor({ console: "plain" })` 打印无样式文本（logcat、CI），`{ console: false }` 则关闭。想把这些行收进一个标签页，用 `filter: isNetworkLog`。
+Lynx DevTool 没有 Network 面板。要让 AI agent 通过 DevTool MCP 查看请求记录，执行下面的代码：
+
+```js
+globalThis.__LYNX_CONSOLE__.state.networks
+```
 
 ### 调整保留数量
 

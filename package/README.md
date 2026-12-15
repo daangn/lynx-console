@@ -37,7 +37,7 @@ https://github.com/user-attachments/assets/d231bdf5-71bb-483f-9bdb-5843279c1308
 - **Tab Visibility** — Only tabs for initialized monitors are shown; uninitialized monitors are automatically hidden
 - **Filter Tabs** — Turn on a tab to view only its entries. Tap another tab to switch right away; with nothing on, everything shows, and tapping the active tab again turns it off
 - **Custom Tabs** — Add your own tabs via the `customTabs` prop, or give a tab a `filter` to show only the console logs you care about
-- **Lynx DevTool friendly** — Network requests and FCP are also printed to the console as a summary line plus the entry, so they show up in Lynx DevTool (which has no Network panel).
+- **Lynx DevTool friendly** — Network requests and performance entries live in `globalThis.__LYNX_CONSOLE__.state`, so you can read them straight from the Lynx DevTool console (which has no Network panel).
 - **Light/Dark Theme** support
 
 ## Installation
@@ -171,7 +171,11 @@ Pass `renderEntry` to draw each matched entry yourself — it applies when that 
 
 ### Reading from Lynx DevTool
 
-Lynx DevTool has no Network panel, so each completed request is also printed as a `%c`-styled `GET 200 https://… 123ms` line plus the entry object, and every performance entry as `pipeline loadBundle FCP 812.34ms`. In the console they render as the same rows as the Network and Perf tabs. Pass `initNetworkMonitor({ console: "plain" })` for unstyled text (logcat, CI) or `{ console: false }` to turn it off. Use `filter: isNetworkLog` to collect these lines in a tab.
+Lynx DevTool has no Network panel. To let an AI agent read the request records through the DevTool MCP, run this code:
+
+```js
+globalThis.__LYNX_CONSOLE__.state.networks
+```
 
 ### Adjusting how much is kept
 

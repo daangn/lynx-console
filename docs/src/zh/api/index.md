@@ -45,18 +45,18 @@ description: props、console handle 和监视器初始化函数。
 
 | 函数 | 说明 |
 | --- | --- |
-| `initLogMonitor()` | 捕获 `console.log`、`console.error` 等输出。 |
+| `initLogMonitor(options?)` | 捕获 `console.log`、`console.error` 等输出。 |
 | `initMainThreadConsole()` | 捕获主线程的控制台输出。需要先调用 `initLogMonitor()`。 |
 | `initNetworkMonitor(options?)` | 拦截并记录 `fetch` 请求。 |
-| `initPerformanceMonitor(options?)` | 收集性能指标。 |
+| `initPerformanceMonitor()` | 收集性能指标。 |
 
 只有初始化过的监视器，才会显示对应的标签页。一个标签页都没选中时，显示全部条目。
 
-`options.console`（默认 `true`）会把每条收集到的 entry 以一行带 `%c` 样式的摘要加 entry 对象的形式也打印到控制台，这样在 Lynx DevTool 里也能看到。`"plain"` 打印无样式文本，`false` 则不打印。参见 [Lynx DevTool](/zh/guide/devtool)。
+`initLogMonitor({ maxLogs })`、`initNetworkMonitor({ maxNetworks })` 可以修改保留的日志和请求数量（默认 500 和 200）。监视器不会把记录打印到控制台，请直接从 `globalThis.__LYNX_CONSOLE__.state` 读取。参见 [Lynx DevTool](/zh/guide/devtool)。
 
 ## `isNetworkLog(entry)` / `isPerformanceLog(entry)`
 
-返回一个 `LogEntry` 是否是网络监视器或性能监视器打印的行。用于筛选标签页：`filter: isNetworkLog`。
+返回一个 `LogEntry` 是否是 Log 标签页根据监视器记录绘制的网络或性能条目。用于筛选标签页：`filter: isNetworkLog`。
 
 ## `useFloatingButtonDrag`
 

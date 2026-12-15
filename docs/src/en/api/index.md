@@ -45,18 +45,18 @@ Imported from `lynx-console/setup`, called at your app's entry point.
 
 | Function | Description |
 | --- | --- |
-| `initLogMonitor()` | Captures `console.log`, `console.error`, and friends. |
+| `initLogMonitor(options?)` | Captures `console.log`, `console.error`, and friends. |
 | `initMainThreadConsole()` | Captures console output from the main thread. Requires `initLogMonitor()` first. |
 | `initNetworkMonitor(options?)` | Intercepts and records `fetch` requests. |
-| `initPerformanceMonitor(options?)` | Collects performance metrics. |
+| `initPerformanceMonitor()` | Collects performance metrics. |
 
 Tabs are only rendered for monitors that were initialized. With no tab active, every entry shows.
 
-`options.console` (default `true`) also prints each collected entry to the console as a `%c`-styled summary line plus the entry object, so it shows up in Lynx DevTool. `"plain"` prints unstyled text, `false` prints nothing. See [Lynx DevTool](/guide/devtool).
+`initLogMonitor({ maxLogs })` and `initNetworkMonitor({ maxNetworks })` change how many logs and requests are kept (defaults 500 and 200). The monitors don't print what they record to the console. Read it from `globalThis.__LYNX_CONSOLE__.state` instead. See [Lynx DevTool](/guide/devtool).
 
 ## `isNetworkLog(entry)` / `isPerformanceLog(entry)`
 
-Return whether a `LogEntry` is a line the network or performance monitor printed. Meant for a filter tab: `filter: isNetworkLog`.
+Return whether a `LogEntry` is a network or performance row that the Log tab draws from the monitor's records. Meant for a filter tab: `filter: isNetworkLog`.
 
 ## `useFloatingButtonDrag`
 

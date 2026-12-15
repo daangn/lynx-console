@@ -2,6 +2,8 @@
 // 대신 페이지가 읽는 값(text/json/arrayBuffer 또는 body.getReader)을 옆에서 받아 보고해요.
 // 훅은 모두 best-effort 라서, 실패해도 페이지는 손대지 않은 응답을 그대로 받아요.
 
+import { MAX_BODY_LENGTH, truncateBody } from "../shared/limits";
+
 export const STREAMING_BODY_PLACEHOLDER =
   "[streaming response — body is logged as the page reads it]";
 
@@ -60,36 +62,46 @@ const completeUtf8Length = (bytes: Uint8Array): number => {
   return bytes.length;
 };
 
+export const STREAM_TRUNCATED_PREFIX = `[truncated: stream exceeded the ${MAX_BODY_LENGTH}-char limit, showing the latest ${MAX_BODY_LENGTH} chars] …\n`;
+
+// Keeps only the latest MAX_BODY_LENGTH chars of the stream.
+// Trims once the buffer reaches twice the limit, so large strings aren't copied on every chunk
 const createStreamDecoder = () => {
-  let text = "";
+  let buffer = "";
+  let truncated = false;
   let pending = new Uint8Array(0);
+  const append = (bytes: Uint8Array) => {
+    buffer += decode(bytes);
+    if (buffer.length > MAX_BODY_LENGTH * 2) {
+      buffer = buffer.slice(-MAX_BODY_LENGTH);
+      truncated = true;
+    }
+  };
   return {
-    push(chunk: Uint8Array): string {
+    push(chunk: Uint8Array): void {
       const bytes = new Uint8Array(pending.length + chunk.length);
       bytes.set(pending);
       bytes.set(chunk, pending.length);
       const end = completeUtf8Length(bytes);
-      text += decode(bytes.subarray(0, end));
+      append(bytes.subarray(0, end));
       pending = bytes.slice(end);
-      return text;
     },
-    end(): string {
-      text += decode(pending);
+    end(): void {
+      append(pending);
       pending = new Uint8Array(0);
-      return text;
+    },
+    snapshot(): string {
+      if (!truncated && buffer.length <= MAX_BODY_LENGTH) return buffer;
+      let tail = buffer.slice(-MAX_BODY_LENGTH);
+      // Drop the leftover half of a two-unit character (e.g. emoji) split by the cut
+      const first = tail.charCodeAt(0);
+      if (first >= 0xdc00 && first <= 0xdfff) tail = tail.slice(1);
+      return STREAM_TRUNCATED_PREFIX + tail;
     },
   };
 };
 
 const REPORT_INTERVAL_MS = 150;
-
-const prettyJson = (text: string): string => {
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    return text;
-  }
-};
 
 const wrap = <T extends object>(
   obj: T,
@@ -107,9 +119,15 @@ const wrap = <T extends object>(
 
 export const tapStreamingBody = (
   response: Response,
-  onBody: (body: string) => void,
+  onBody: (body: string) => boolean,
 ): void => {
-  const report = (body: string) => quietly(() => onBody(body));
+  let stopped = false;
+  const report = (body: string) => {
+    if (stopped) return;
+    try {
+      if (!onBody(body)) stopped = true;
+    } catch {}
+  };
 
   const tapMethod = (
     name: "text" | "json" | "arrayBuffer",
@@ -124,31 +142,38 @@ export const tapStreamingBody = (
       }),
     );
 
-  tapMethod("text", (text: string) => prettyJson(text));
-  tapMethod("json", (json: unknown) => JSON.stringify(json, null, 2) ?? "");
+  tapMethod("text", (text: string) => truncateBody(text));
+  tapMethod("json", (json: unknown) =>
+    truncateBody(JSON.stringify(json) ?? ""),
+  );
   tapMethod("arrayBuffer", (buffer: ArrayBuffer) =>
-    prettyJson(decode(new Uint8Array(buffer))),
+    truncateBody(decode(new Uint8Array(buffer))),
   );
 
   const tapReader = (reader: ReadableStreamDefaultReader<unknown>) => {
     const decoder = createStreamDecoder();
-    let text = "";
     let finished = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
+    const stop = () => {
+      finished = true;
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+    };
     const scheduleReport = () => {
       if (timer !== undefined) return;
       timer = setTimeout(() => {
         timer = undefined;
-        if (!finished) report(text);
+        if (finished) return;
+        report(decoder.snapshot());
+        if (stopped) stop();
       }, REPORT_INTERVAL_MS);
     };
     const finish = () => {
       if (finished) return;
-      finished = true;
-      if (timer !== undefined) clearTimeout(timer);
-      timer = undefined;
-      report(prettyJson(decoder.end()));
+      stop();
+      decoder.end();
+      report(decoder.snapshot());
     };
 
     wrap(reader, "read", (promise) => {
@@ -156,10 +181,11 @@ export const tapStreamingBody = (
         (result) =>
           quietly(() => {
             if (finished) return;
+            if (stopped) return stop();
             if (result.done) return finish();
             const bytes = toBytes(result.value);
             if (!bytes?.length) return;
-            text = decoder.push(bytes);
+            decoder.push(bytes);
             scheduleReport();
           }),
         () => {},

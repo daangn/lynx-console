@@ -1,4 +1,5 @@
 import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
+import { MAX_PERFORMANCE_ENTRIES, pushCapped } from "../shared/limits";
 import type {
   MonitorConsoleOptions,
   PerformanceEntryData,
@@ -27,7 +28,7 @@ const addPerformanceEntry = (entry: PerformanceEntryData): void => {
     return;
   }
 
-  state.performances.push(entry);
+  pushCapped(state.performances, entry, MAX_PERFORMANCE_ENTRIES);
   state.performanceListeners.forEach((listener) => {
     listener(entry);
   });
@@ -43,7 +44,7 @@ const emitPerformanceLog = (
   const summary = plain
     ? [formatPerformancePlain(entry, fcp?.duration)]
     : formatPerformanceConsoleArgs(entry, fcp?.duration);
-  emitMonitorLog("info", [...summary, entry], "performance");
+  emitMonitorLog("info", [...summary, entry]);
 };
 
 export const initPerformanceMonitor = (options?: MonitorConsoleOptions) => {

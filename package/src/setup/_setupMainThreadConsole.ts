@@ -3,6 +3,7 @@ import { stringify as devalueStringify } from "devalue" with {
   runtime: "shared",
 };
 import { parse as devalueParse } from "devalue";
+import { MAX_LOG_ENTRIES, pushCapped } from "../shared/limits";
 import type { LogEntry, LogLevel } from "../types";
 
 const _setupMainThreadConsole = (): void => {
@@ -49,7 +50,7 @@ const _setupMainThreadConsole = (): void => {
       return devalueParse(arg);
     });
 
-    state.logs?.push(entry);
+    if (state.logs) pushCapped(state.logs, entry, MAX_LOG_ENTRIES);
     state.logListeners?.forEach((listener) => {
       listener(entry);
     });

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "@lynx-js/react";
 import type { NetworkTab } from "../hooks/useNetworkSearch";
 import type { NetworkEntry } from "../types";
+import { formatNetworkResponseBody } from "../utils/formatBody";
 import { textIncludes } from "./HighlightText";
 import { NetworkListItem } from "./NetworkListItem";
 
@@ -37,7 +38,7 @@ const firstMatchingTab = (
   }
   if (
     headersInclude(network.responseHeaders, query) ||
-    textIncludes(network.responseBody, query)
+    textIncludes(formatNetworkResponseBody(network), query)
   ) {
     return "response";
   }

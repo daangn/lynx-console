@@ -8,6 +8,7 @@ import {
 import type { NodesRef } from "@lynx-js/types";
 import { countOccurrences } from "../components/HighlightText";
 import type { NetworkEntry } from "../types";
+import { formatNetworkResponseBody } from "../utils/formatBody";
 import { useScrollToActiveMatch } from "./useScrollToActiveMatch";
 
 export type NetworkTab = "general" | "request" | "response";
@@ -100,7 +101,11 @@ export function useNetworkSearch(
       addHeaders("request", network.requestHeaders);
       addNode("request", matchNode.body("request"), network.requestBody);
       addHeaders("response", network.responseHeaders);
-      addNode("response", matchNode.body("response"), network.responseBody);
+      addNode(
+        "response",
+        matchNode.body("response"),
+        formatNetworkResponseBody(network),
+      );
     });
     return result;
   }, [networks, searchQuery]);

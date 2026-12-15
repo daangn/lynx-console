@@ -1,4 +1,5 @@
 import type { LogEntry, NetworkEntry, PerformanceEntryData } from "../types";
+import { formatNetworkResponseBody } from "./formatBody";
 import { getLogSearchStrings } from "./matchesLogFilter";
 import { getNetworkLogEntry, getPerformanceLogEntry } from "./networkLog";
 
@@ -12,7 +13,7 @@ const networkStrings = (network: NetworkEntry): string[] => [
   ...Object.entries(network.requestHeaders ?? {}).flat(),
   network.requestBody ?? "",
   ...Object.entries(network.responseHeaders ?? {}).flat(),
-  network.responseBody ?? "",
+  formatNetworkResponseBody(network),
   network.error ?? "",
 ];
 

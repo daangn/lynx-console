@@ -1,6 +1,10 @@
-import { stringify } from "javascript-stringify";
 import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
 import { isWebPlatform } from "../shared/isWebPlatform";
+import {
+  MAX_NETWORK_ENTRIES,
+  pushCapped,
+  truncateBody,
+} from "../shared/limits";
 import type { MonitorConsoleOptions, NetworkEntry } from "../types";
 import {
   formatBrandConsoleArgs,
@@ -85,11 +89,10 @@ const emitNetworkLog = (entry: NetworkEntry, plain: boolean): void => {
   const summary = plain
     ? [formatNetworkPlain(entry)]
     : formatNetworkConsoleArgs(entry);
-  emitMonitorLog(
-    entry.status === "error" ? "error" : "info",
-    [...summary, entry],
-    "network",
-  );
+  emitMonitorLog(entry.status === "error" ? "error" : "info", [
+    ...summary,
+    entry,
+  ]);
 };
 
 const addNetworkEntry = (entry: NetworkEntry): void => {
@@ -101,7 +104,8 @@ const addNetworkEntry = (entry: NetworkEntry): void => {
     return;
   }
 
-  state.networks.push(entry);
+  const evicted = pushCapped(state.networks, entry, MAX_NETWORK_ENTRIES);
+  for (const old of evicted) state.networksMap.delete(old.id);
   state.networksMap.set(entry.id, entry);
 
   state.networkListeners.forEach((listener) => {
@@ -122,12 +126,7 @@ const updateNetworkEntry = (
   }
 
   const existingEntry = state.networksMap.get(id);
-  if (!existingEntry) {
-    console.error(
-      `[LynxConsole] Cannot update network entry: Entry with id '${id}' not found.`,
-    );
-    return;
-  }
+  if (!existingEntry) return;
 
   const updatedEntry = { ...existingEntry, ...updates };
 
@@ -148,11 +147,11 @@ const readResponseBody = async (
   mimeType: string | undefined,
 ): Promise<string> => {
   try {
-    if (mimeType === "application/json" || mimeType?.endsWith("+json")) {
-      const json = await response.clone().json();
-      return stringify(json, null, 2, { references: true }) ?? "";
+    const isJson =
+      mimeType === "application/json" || mimeType?.endsWith("+json");
+    if (isJson || mimeType?.includes("text")) {
+      return truncateBody(await response.clone().text());
     }
-    if (mimeType?.includes("text")) return await response.clone().text();
     return "";
   } catch (error) {
     console.error("[LynxConsole] Error reading response body:", error);
@@ -219,15 +218,19 @@ export const initNetworkMonitor = (options?: MonitorConsoleOptions) => {
       }
     }
 
-    addNetworkEntry({
+    const pendingEntry: NetworkEntry = {
       id,
       url,
       method: method || "default",
       status: "pending",
       startTime,
       requestHeaders,
-      requestBody: requestBody ?? "",
-    });
+      requestBody: truncateBody(requestBody ?? ""),
+    };
+    addNetworkEntry(pendingEntry);
+
+    const settledEntry = (updates: Partial<NetworkEntry>): NetworkEntry =>
+      state.networksMap?.get(id) ?? { ...pendingEntry, ...updates };
 
     try {
       const response = await originalFetch(input, init);
@@ -245,15 +248,15 @@ export const initNetworkMonitor = (options?: MonitorConsoleOptions) => {
       if (isStreamingResponse(response, mimeType)) {
         responseBody = STREAMING_BODY_PLACEHOLDER;
         tapStreamingBody(response, (body) => {
-          // 스트림이 끝나기 전에 Network 탭을 비우면 항목이 없어요. 그때는 조용히 넘어가요
-          if (!state.networksMap?.has(id)) return;
+          if (!state.networksMap?.has(id)) return false;
           updateNetworkEntry(id, { responseBody: body });
+          return true;
         });
       } else {
         responseBody = await readResponseBody(response, mimeType);
       }
 
-      updateNetworkEntry(id, {
+      const completion: Partial<NetworkEntry> = {
         status: "success",
         statusCode: response.status,
         statusText: response.statusText,
@@ -261,26 +264,26 @@ export const initNetworkMonitor = (options?: MonitorConsoleOptions) => {
         duration: endTime - startTime,
         responseHeaders,
         responseBody,
-      });
+      };
+      updateNetworkEntry(id, completion);
 
       if (emitToConsole) {
-        const completed = state.networksMap?.get(id);
-        if (completed) emitNetworkLog(completed, plainConsole);
+        emitNetworkLog(settledEntry(completion), plainConsole);
       }
 
       return response;
     } catch (error) {
       const endTime = Date.now();
-      updateNetworkEntry(id, {
+      const failure: Partial<NetworkEntry> = {
         status: "error",
         endTime,
         duration: endTime - startTime,
         error: error instanceof Error ? error.message : String(error),
-      });
+      };
+      updateNetworkEntry(id, failure);
 
       if (emitToConsole) {
-        const failed = state.networksMap?.get(id);
-        if (failed) emitNetworkLog(failed, plainConsole);
+        emitNetworkLog(settledEntry(failure), plainConsole);
       }
 
       throw error;

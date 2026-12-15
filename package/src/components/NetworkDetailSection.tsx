@@ -1,8 +1,9 @@
-import { type RefObject, useState } from "@lynx-js/react";
+import { type RefObject, useMemo, useState } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { matchNode } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
+import { formatResponseBody } from "../utils/formatBody";
 import { HighlightText, textIncludes } from "./HighlightText";
 import "./NetworkPanel.css";
 
@@ -23,7 +24,7 @@ interface NetworkDetailSectionProps {
 export const NetworkDetailSection = ({
   section,
   headers = {},
-  body = "",
+  body: rawBody = "",
   error = "",
   highlightQuery = "",
   getActiveOccurrence = () => -1,
@@ -31,6 +32,11 @@ export const NetworkDetailSection = ({
 }: NetworkDetailSectionProps) => {
   const colors = useThemeColors();
   const [showLogConfirm, setShowLogConfirm] = useState(false);
+  const body = useMemo(
+    () =>
+      section === "response" ? formatResponseBody(rawBody, headers) : rawBody,
+    [section, rawBody, headers],
+  );
 
   // 헤더 행 안의 key 또는 value가 활성 매치면 그 행에 스크롤 ref를 단다
   const rowRef = (name: string) =>

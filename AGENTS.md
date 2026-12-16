@@ -72,7 +72,9 @@ yarn format         # biome 자동 수정
 - `package/**` 를 고치면 changeset 이 필요해요 (CI 가 검사해요). `yarn changeset` 으로 만들어요.
 - README 는 `package/README.md`(en) · `README_ko.md` · `README_zh.md` 세 벌이에요. 루트의 같은 이름
   파일은 심링크예요. 하나를 고치면 나머지도 맞춰요.
-- 커밋 메시지는 한국어로 써요.
+- 커밋 메시지, PR 제목·본문, changeset 은 영어로 써요. 문서 · README 는 en/ko/zh 세 벌 규칙을 따라요.
+- 콘솔이 쌓아 두는 데이터(로그 · 네트워크 · 성능 · 본문)는 전부 `package/src/shared/limits.ts` 의
+  상한을 따라요. 새로 쌓는 데이터를 추가하면 개수와 크기 상한을 같이 둬요.
 
 ## 참고 문서
 

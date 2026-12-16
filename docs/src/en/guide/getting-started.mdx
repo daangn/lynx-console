@@ -73,6 +73,8 @@ before `initMainThreadConsole()`.
 
 Tabs are not rendered for monitors you did not initialize.
 
+The console keeps the latest 500 logs and 200 network requests. To change this, pass `initLogMonitor({ maxLogs: 300 })` or `initNetworkMonitor({ maxNetworks: 100 })`. Request and response bodies are capped at 2,000,000 chars in total.
+
 ## 2. Render the component
 
 ```tsx title="src/App.tsx"

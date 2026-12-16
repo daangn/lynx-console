@@ -175,7 +175,9 @@ export type {
   LogEntry,
   LogFilter,
   LogLevel,
+  LogMonitorOptions,
   MonitorConsoleOptions,
+  NetworkMonitorOptions,
 } from "./types";
 export { isNetworkLog, isPerformanceLog } from "./utils/networkLog";
 export default LynxConsole;

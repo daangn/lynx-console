@@ -2,7 +2,16 @@ export const MAX_LOG_ENTRIES = 500;
 export const MAX_NETWORK_ENTRIES = 200;
 export const MAX_PERFORMANCE_ENTRIES = 200;
 
-export const MAX_BODY_LENGTH = 50_000;
+export const MAX_BODY_LENGTH = 200_000;
+export const MAX_TOTAL_BODY_LENGTH = 2_000_000;
+
+export const normalizeLimit = (
+  value: number | undefined,
+  fallback: number,
+): number =>
+  value !== undefined && Number.isFinite(value) && value >= 1
+    ? Math.floor(value)
+    : fallback;
 
 export const pushCapped = <T>(list: T[], entry: T, max: number): T[] => {
   list.push(entry);

@@ -2,10 +2,12 @@ import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
 import { isWebPlatform } from "../shared/isWebPlatform";
 import {
   MAX_NETWORK_ENTRIES,
+  MAX_TOTAL_BODY_LENGTH,
+  normalizeLimit,
   pushCapped,
   truncateBody,
 } from "../shared/limits";
-import type { MonitorConsoleOptions, NetworkEntry } from "../types";
+import type { NetworkEntry, NetworkMonitorOptions } from "../types";
 import {
   formatBrandConsoleArgs,
   formatNetworkConsoleArgs,
@@ -95,6 +97,26 @@ const emitNetworkLog = (entry: NetworkEntry, plain: boolean): void => {
   ]);
 };
 
+const bodyLength = (entry: NetworkEntry): number =>
+  (entry.requestBody?.length ?? 0) + (entry.responseBody?.length ?? 0);
+
+// 최신 요청부터 본문 길이를 더해서, MAX_TOTAL_BODY_LENGTH 를 넘기 직전까지만 남겨요. 최신 요청 하나는 항상 남겨요
+const enforceBodyBudget = (
+  networks: NetworkEntry[],
+  networksMap: Map<string, NetworkEntry>,
+): void => {
+  let total = 0;
+  let keepFrom = networks.length;
+  for (let i = networks.length - 1; i >= 0; i--) {
+    const entry = networks[i];
+    if (!entry) continue;
+    total += bodyLength(entry);
+    if (total > MAX_TOTAL_BODY_LENGTH && keepFrom < networks.length) break;
+    keepFrom = i;
+  }
+  for (const old of networks.splice(0, keepFrom)) networksMap.delete(old.id);
+};
+
 const addNetworkEntry = (entry: NetworkEntry): void => {
   const state = globalThis.__LYNX_CONSOLE__?.state;
   if (!state?.networks || !state?.networksMap || !state?.networkListeners) {
@@ -104,9 +126,14 @@ const addNetworkEntry = (entry: NetworkEntry): void => {
     return;
   }
 
-  const evicted = pushCapped(state.networks, entry, MAX_NETWORK_ENTRIES);
+  const evicted = pushCapped(
+    state.networks,
+    entry,
+    state.maxNetworks ?? MAX_NETWORK_ENTRIES,
+  );
   for (const old of evicted) state.networksMap.delete(old.id);
   state.networksMap.set(entry.id, entry);
+  enforceBodyBudget(state.networks, state.networksMap);
 
   state.networkListeners.forEach((listener) => {
     listener(entry);
@@ -136,6 +163,9 @@ const updateNetworkEntry = (
   }
 
   state.networksMap.set(id, updatedEntry);
+  if (updates.responseBody !== undefined) {
+    enforceBodyBudget(state.networks, state.networksMap);
+  }
 
   state.networkListeners.forEach((listener) => {
     listener(updatedEntry);
@@ -159,7 +189,7 @@ const readResponseBody = async (
   }
 };
 
-export const initNetworkMonitor = (options?: MonitorConsoleOptions) => {
+export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
   const consoleMode = options?.console ?? true;
   const emitToConsole = consoleMode !== false;
   const plainConsole = consoleMode === "plain";
@@ -180,6 +210,7 @@ export const initNetworkMonitor = (options?: MonitorConsoleOptions) => {
 
   type NetworkListener = (entry: NetworkEntry) => void;
   state.networks = [];
+  state.maxNetworks = normalizeLimit(options?.maxNetworks, MAX_NETWORK_ENTRIES);
   state.networksMap = new Map();
   state.networkListeners = new Set();
   state.subscribeNetwork = (listener: NetworkListener) => {

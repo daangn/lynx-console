@@ -30,6 +30,16 @@ export interface MonitorConsoleOptions {
   console?: boolean | "plain";
 }
 
+export interface LogMonitorOptions {
+  // 로그 목록에 남길 최대 개수예요. 넘으면 오래된 것부터 버려요 (기본 500)
+  maxLogs?: number;
+}
+
+export interface NetworkMonitorOptions extends MonitorConsoleOptions {
+  // Network 탭에 남길 최대 요청 수예요. 넘으면 오래된 것부터 버려요 (기본 200)
+  maxNetworks?: number;
+}
+
 // 추후 Lynx에서 지원하는 Console API를 추가적으로 지원 예정
 // https://lynxjs.org/api/lynx-api/global.html
 export type LogLevel = "log" | "warn" | "error" | "info";
@@ -107,10 +117,12 @@ declare global {
         // Monitor states
         state?: {
           logs?: LogEntry[];
+          maxLogs?: number;
           logListeners?: Set<(entry: LogEntry) => void>;
           logSubscribe?: (listener: (entry: LogEntry) => void) => () => void;
 
           networks?: NetworkEntry[];
+          maxNetworks?: number;
           networksMap?: Map<string, NetworkEntry>;
           networkListeners?: Set<(entry: NetworkEntry) => void>;
           subscribeNetwork?: (

@@ -1,7 +1,7 @@
 import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
 import { isWebPlatform } from "../shared/isWebPlatform";
-import { MAX_LOG_ENTRIES, pushCapped } from "../shared/limits";
-import type { LogEntry, LogLevel } from "../types";
+import { MAX_LOG_ENTRIES, normalizeLimit, pushCapped } from "../shared/limits";
+import type { LogEntry, LogLevel, LogMonitorOptions } from "../types";
 import { formatBrandConsoleArgs } from "../utils/consoleStyle";
 
 type LogListener = (entry: LogEntry) => void;
@@ -42,7 +42,7 @@ const addLogEntry = (entry: LogEntry): void => {
     return;
   }
 
-  pushCapped(state.logs, entry, MAX_LOG_ENTRIES);
+  pushCapped(state.logs, entry, state.maxLogs ?? MAX_LOG_ENTRIES);
   state.logListeners.forEach((listener) => {
     listener(entry);
   });
@@ -56,7 +56,7 @@ export const emitMonitorLog = (level: LogLevel, args: unknown[]): void => {
 };
 
 // Background Thread: Log monitoring 초기화
-export const initLogMonitor = () => {
+export const initLogMonitor = (options?: LogMonitorOptions) => {
   "background only";
 
   const { lynxConsole, state } = ensureConsoleStructure();
@@ -75,6 +75,7 @@ export const initLogMonitor = () => {
   };
 
   state.logs = [];
+  state.maxLogs = normalizeLimit(options?.maxLogs, MAX_LOG_ENTRIES);
   state.logListeners = new Set();
   state.logSubscribe = (listener: LogListener) => {
     state.logListeners?.add(listener);

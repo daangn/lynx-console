@@ -1,6 +1,5 @@
 export type {
   LogMonitorOptions,
-  MonitorConsoleOptions,
   NetworkMonitorOptions,
 } from "../types";
 export { initLogMonitor } from "./setupLogMonitor";

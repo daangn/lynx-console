@@ -76,7 +76,7 @@ import { isNetworkLog } from 'lynx-console';
 {
   key: 'net',
   label: 'Net',
-  filter: isNetworkLog, // only the lines the network monitor prints
+  filter: isNetworkLog, // only the network rows
   renderEntry: (entry) => <text>{String(entry.args[0])}</text>,
 }
 ```

@@ -74,7 +74,7 @@ import { isNetworkLog } from 'lynx-console';
 {
   key: 'net',
   label: 'Net',
-  filter: isNetworkLog, // 只要网络监视器打印的那些行
+  filter: isNetworkLog, // 只要网络条目
   renderEntry: (entry) => <text>{String(entry.args[0])}</text>,
 }
 ```

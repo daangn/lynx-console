@@ -8,12 +8,7 @@ import {
   truncateBody,
 } from "../shared/limits";
 import type { NetworkEntry, NetworkMonitorOptions } from "../types";
-import {
-  formatBrandConsoleArgs,
-  formatNetworkConsoleArgs,
-  formatNetworkPlain,
-} from "../utils/consoleStyle";
-import { emitMonitorLog } from "./setupLogMonitor";
+import { formatBrandConsoleArgs } from "../utils/consoleStyle";
 import {
   isStreamingResponse,
   STREAMING_BODY_PLACEHOLDER,
@@ -85,16 +80,6 @@ const mergeRequestHeaders = (
   }
 
   return merged;
-};
-
-const emitNetworkLog = (entry: NetworkEntry, plain: boolean): void => {
-  const summary = plain
-    ? [formatNetworkPlain(entry)]
-    : formatNetworkConsoleArgs(entry);
-  emitMonitorLog(entry.status === "error" ? "error" : "info", [
-    ...summary,
-    entry,
-  ]);
 };
 
 const bodyLength = (entry: NetworkEntry): number =>
@@ -190,10 +175,6 @@ const readResponseBody = async (
 };
 
 export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
-  const consoleMode = options?.console ?? true;
-  const emitToConsole = consoleMode !== false;
-  const plainConsole = consoleMode === "plain";
-
   if (isWebPlatform ? !globalThis.fetch : !lynx.fetch) {
     console.warn(
       "[LynxConsole] lynx.fetch not available, skipping network monitor",
@@ -249,7 +230,7 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
       }
     }
 
-    const pendingEntry: NetworkEntry = {
+    addNetworkEntry({
       id,
       url,
       method: method || "default",
@@ -257,11 +238,7 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
       startTime,
       requestHeaders,
       requestBody: truncateBody(requestBody ?? ""),
-    };
-    addNetworkEntry(pendingEntry);
-
-    const settledEntry = (updates: Partial<NetworkEntry>): NetworkEntry =>
-      state.networksMap?.get(id) ?? { ...pendingEntry, ...updates };
+    });
 
     try {
       const response = await originalFetch(input, init);
@@ -287,7 +264,7 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
         responseBody = await readResponseBody(response, mimeType);
       }
 
-      const completion: Partial<NetworkEntry> = {
+      updateNetworkEntry(id, {
         status: "success",
         statusCode: response.status,
         statusText: response.statusText,
@@ -295,27 +272,17 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
         duration: endTime - startTime,
         responseHeaders,
         responseBody,
-      };
-      updateNetworkEntry(id, completion);
-
-      if (emitToConsole) {
-        emitNetworkLog(settledEntry(completion), plainConsole);
-      }
+      });
 
       return response;
     } catch (error) {
       const endTime = Date.now();
-      const failure: Partial<NetworkEntry> = {
+      updateNetworkEntry(id, {
         status: "error",
         endTime,
         duration: endTime - startTime,
         error: error instanceof Error ? error.message : String(error),
-      };
-      updateNetworkEntry(id, failure);
-
-      if (emitToConsole) {
-        emitNetworkLog(settledEntry(failure), plainConsole);
-      }
+      });
 
       throw error;
     }

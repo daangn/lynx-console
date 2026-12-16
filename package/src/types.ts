@@ -24,18 +24,12 @@ export interface CustomLogTab {
 
 export type CustomTab = CustomContentTab | CustomLogTab;
 
-export interface MonitorConsoleOptions {
-  // 수집한 엔트리를 console 에도 요약 한 줄과 함께 찍어요 (Lynx DevTool 에서 보려고요).
-  // true: %c 로 꾸민 한 줄 (기본값) / "plain": 스타일 없는 텍스트 한 줄 / false: 안 찍어요
-  console?: boolean | "plain";
-}
-
 export interface LogMonitorOptions {
   // 로그 목록에 남길 최대 개수예요. 넘으면 오래된 것부터 버려요 (기본 500)
   maxLogs?: number;
 }
 
-export interface NetworkMonitorOptions extends MonitorConsoleOptions {
+export interface NetworkMonitorOptions {
   // Network 탭에 남길 최대 요청 수예요. 넘으면 오래된 것부터 버려요 (기본 200)
   maxNetworks?: number;
 }

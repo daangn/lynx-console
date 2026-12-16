@@ -48,13 +48,6 @@ const addLogEntry = (entry: LogEntry): void => {
   });
 };
 
-// 네트워크·성능 모니터가 DevTool 에 찍을 때 써요. 패널은 모니터 기록에서 그려서 로그 목록에는 넣지 않아요
-export const emitMonitorLog = (level: LogLevel, args: unknown[]): void => {
-  const print =
-    globalThis.__LYNX_CONSOLE__?.originalConsole?.[level] ?? console[level];
-  print(...args);
-};
-
 // Background Thread: Log monitoring 초기화
 export const initLogMonitor = (options?: LogMonitorOptions) => {
   "background only";

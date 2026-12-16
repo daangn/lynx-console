@@ -4,9 +4,10 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "esModuleInterop": true,
-    "jsx": "preserve"
+    "jsx": "preserve",
+    "lib": ["es2019"],
+    "types": ["@lynx-js/types"]
   },
-  "types": ["@lynx-js/types"],
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules", "dist"]
 }

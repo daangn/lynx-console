@@ -23,3 +23,12 @@ jobs:
 
       - name: Run Biome Check
         run: yarn check
+
+      - name: Typecheck
+        run: yarn workspace lynx-console typecheck
+
+      - name: Build
+        run: yarn build
+
+      - name: ES-Check (setup)
+        run: yarn es-check es2020 package/dist/setup.mjs --module --checkFeatures --ignore ImportAttributes

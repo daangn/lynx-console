@@ -10,6 +10,7 @@ export default defineConfig([
     clean: true,
     inlineOnly: false,
     outDir: "dist",
+    target: "es2020",
     banner: {
       js: 'import "./index.css";',
     },
@@ -22,5 +23,6 @@ export default defineConfig([
     dts: true,
     inlineOnly: false,
     outDir: "dist",
+    target: "es2020",
   },
 ]);

@@ -46,6 +46,8 @@ Build settings live in the Pages dashboard: `yarn build:site`, output `docs/doc_
 - Changes under `package/**` need a changeset (CI checks). Create one with `yarn changeset`.
 - READMEs come in three: `package/README.md` (en), `README_ko.md`, `README_zh.md`. The root files are symlinks. Keep all three in sync.
 - Write commit messages, PR titles / bodies and changesets in English.
+- Apps don't transpile `node_modules`, so `package/dist` runs as-is on PrimJS (the Lynx JS engine). Keep the source to ES2020. `lib` in `package/tsconfig.json` is narrowed on purpose; don't widen it to silence a type error. Background bundles get Lynx's own `Promise`, which has no `allSettled` / `any` up to Lynx 4.1.
+- Web globals such as `structuredClone`, `queueMicrotask` and `TextDecoder` don't exist in the Lynx runtime, and tsc can't catch them. Avoid them or guard with `typeof`.
 
 ## References
 

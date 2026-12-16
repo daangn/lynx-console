@@ -73,6 +73,8 @@ initPerformanceMonitor();
 
 没有初始化的监视器，对应的标签页不会显示。
 
+控制台只保留最近 500 条日志和 200 个网络请求。要修改，可以传入 `initLogMonitor({ maxLogs: 300 })`、`initNetworkMonitor({ maxNetworks: 100 })`。请求和响应正文合计最多保留 2,000,000 个字符。
+
 ## 2. 渲染组件
 
 ```tsx title="src/App.tsx"

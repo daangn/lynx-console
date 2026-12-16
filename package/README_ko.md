@@ -174,6 +174,15 @@ console.log("%ctrack%c screen_view", "color:#db2777;font-weight:bold", "", { scr
 
 Lynx DevTool에는 Network 패널이 없어서, 완료된 요청마다 `%c`로 꾸민 `GET 200 https://… 123ms` 한 줄과 엔트리 객체를, 성능 엔트리는 `pipeline loadBundle FCP 812.34ms`를 콘솔에도 찍어요. 콘솔에서는 Network · Perf 탭과 같은 행으로 그려져요. `initNetworkMonitor({ console: "plain" })`이면 스타일 없는 텍스트로(logcat, CI), `{ console: false }`면 안 찍어요. 이 줄만 탭에 모으려면 `filter: isNetworkLog`를 써요.
 
+### 보관 개수 조정하기
+
+콘솔은 로그를 최근 500개, 네트워크 요청을 최근 200개까지만 남기고 오래된 것부터 버려요. `maxLogs`와 `maxNetworks`로 바꿀 수 있어요. 요청 · 응답 본문은 개수와 상관없이 합쳐서 2,000,000자까지만 남겨요.
+
+```typescript
+initLogMonitor({ maxLogs: 300 });
+initNetworkMonitor({ maxNetworks: 100 });
+```
+
 ### ref로 제어하기
 
 `LynxConsoleHandle`을 통해 프로그래밍 방식으로 콘솔을 열고 닫을 수 있어요.

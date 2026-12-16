@@ -173,6 +173,15 @@ console.log("%ctrack%c screen_view", "color:#db2777;font-weight:bold", "", { scr
 
 Lynx DevTool 没有 Network 面板，所以每个完成的请求也会打印一行带 `%c` 样式的 `GET 200 https://… 123ms` 和 entry 对象，每条性能 entry 打印为 `pipeline loadBundle FCP 812.34ms`。在控制台里，它们渲染成和 Network、Perf 标签页相同的条目。`initNetworkMonitor({ console: "plain" })` 打印无样式文本（logcat、CI），`{ console: false }` 则关闭。想把这些行收进一个标签页，用 `filter: isNetworkLog`。
 
+### 调整保留数量
+
+控制台只保留最近 500 条日志和最近 200 个网络请求，超出时先丢弃最旧的。可以用 `maxLogs` 和 `maxNetworks` 修改。无论数量多少，请求和响应正文合计最多保留 2,000,000 个字符。
+
+```typescript
+initLogMonitor({ maxLogs: 300 });
+initNetworkMonitor({ maxNetworks: 100 });
+```
+
 ### 用 ref 控制
 
 通过 `LynxConsoleHandle` 可以用代码开关控制台。

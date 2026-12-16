@@ -50,7 +50,9 @@ const _setupMainThreadConsole = (): void => {
       return devalueParse(arg);
     });
 
-    if (state.logs) pushCapped(state.logs, entry, MAX_LOG_ENTRIES);
+    if (state.logs) {
+      pushCapped(state.logs, entry, state.maxLogs ?? MAX_LOG_ENTRIES);
+    }
     state.logListeners?.forEach((listener) => {
       listener(entry);
     });

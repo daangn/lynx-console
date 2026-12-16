@@ -173,6 +173,15 @@ Pass `renderEntry` to draw each matched entry yourself — it applies when that 
 
 Lynx DevTool has no Network panel, so each completed request is also printed as a `%c`-styled `GET 200 https://… 123ms` line plus the entry object, and every performance entry as `pipeline loadBundle FCP 812.34ms`. In the console they render as the same rows as the Network and Perf tabs. Pass `initNetworkMonitor({ console: "plain" })` for unstyled text (logcat, CI) or `{ console: false }` to turn it off. Use `filter: isNetworkLog` to collect these lines in a tab.
 
+### Adjusting how much is kept
+
+The console keeps the latest 500 logs and the latest 200 network requests, dropping the oldest first. Change these with `maxLogs` and `maxNetworks`. Request and response bodies are also capped at 2,000,000 chars in total, whatever the count.
+
+```typescript
+initLogMonitor({ maxLogs: 300 });
+initNetworkMonitor({ maxNetworks: 100 });
+```
+
 ### Controlling with ref
 
 You can programmatically open and close the console using `LynxConsoleHandle`.

@@ -73,6 +73,8 @@ initPerformanceMonitor();
 
 초기화하지 않은 모니터는 탭이 렌더링되지 않아요.
 
+로그는 최근 500개, 네트워크 요청은 최근 200개까지만 남겨요. 바꾸려면 `initLogMonitor({ maxLogs: 300 })`, `initNetworkMonitor({ maxNetworks: 100 })`처럼 넘겨요. 요청 · 응답 본문은 합쳐서 2,000,000자까지만 남겨요.
+
 ## 2. 컴포넌트 렌더하기
 
 ```tsx title="src/App.tsx"

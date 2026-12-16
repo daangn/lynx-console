@@ -4,9 +4,20 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "esModuleInterop": true,
-    "jsx": "preserve"
+    "jsx": "preserve",
+    "lib": [
+      "es2019",
+      "es2020.bigint",
+      "es2020.date",
+      "es2020.number",
+      "es2020.sharedmemory",
+      "es2020.string",
+      "es2020.symbol.wellknown",
+      "es2020.intl",
+      "es2021.weakref"
+    ],
+    "types": ["@lynx-js/types"]
   },
-  "types": ["@lynx-js/types"],
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules", "dist"]
 }

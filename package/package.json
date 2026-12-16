@@ -25,7 +25,8 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "dev": "tsdown --watch"
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@lynx-js/react": "^0.129.4",

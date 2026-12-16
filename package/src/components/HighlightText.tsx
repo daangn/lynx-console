@@ -111,7 +111,6 @@ export const HighlightText = ({
         const isActive = segment.occurrence === activeOccurrence;
         return (
           <text
-            // biome-ignore lint: 세그먼트는 텍스트 순서로 안정적
             key={`hl-${index}`}
             style={{
               backgroundColor: isActive

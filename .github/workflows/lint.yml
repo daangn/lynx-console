@@ -31,4 +31,4 @@ jobs:
         run: yarn build
 
       - name: ES-Check (setup)
-        run: yarn es-check es2020 package/dist/setup.mjs --module --checkFeatures --ignore ImportAttributes
+        run: yarn es-check es2020 package/dist/setup.mjs --module --checkFeatures

@@ -1,9 +1,6 @@
 import { runOnBackground } from "@lynx-js/react";
-import { stringify as devalueStringify } from "devalue" with {
-  runtime: "shared",
-};
-import { parse as devalueParse } from "devalue";
 import { MAX_LOG_ENTRIES, pushCapped } from "../shared/limits";
+import { decodeMainThreadArg } from "../shared/mainThreadArgs";
 import type { LogEntry, LogLevel } from "../types";
 
 const _setupMainThreadConsole = (): void => {
@@ -21,12 +18,153 @@ const _setupMainThreadConsole = (): void => {
   const LOG_METHODS: LogLevel[] = ["log", "warn", "error", "info"];
   const LOG_ID_PREFIX = "main-thread";
 
-  const serializeArgs = (args: unknown[]): string[] => {
+  // Encode args into a shape runOnBackground can pass as JSON.
+  // The format and decoder live in shared/mainThreadArgs.ts. Change both together.
+  // Encoding runs synchronously on the main thread, so it stops at
+  // MAX_DEPTH levels and MAX_VALUES values per console call. Anything past
+  // that becomes a text placeholder such as `[Object]` or `… 3 more`.
+  const MAX_DEPTH = 10;
+  const MAX_VALUES = 5000;
+  let budget = 0;
+
+  const classNameOf = (obj: object): string => {
+    const proto = Object.getPrototypeOf(obj);
+    const ctor = proto?.constructor;
+    return typeof ctor === "function" ? String(ctor.name) : "";
+  };
+
+  const encodeArg = (value: unknown, parents: object[]): unknown => {
+    budget--;
+    switch (typeof value) {
+      case "string":
+      case "boolean":
+        return value;
+      case "number":
+        return Number.isFinite(value) && (value !== 0 || 1 / value > 0)
+          ? value
+          : ["N", value === 0 ? "-0" : String(value)];
+      case "undefined":
+        return ["u"];
+      case "bigint":
+        return ["B", String(value)];
+      case "symbol":
+        return [
+          "Y",
+          value.description === undefined ? null : value.description,
+        ];
+      case "function":
+        return ["F", value.name];
+    }
+    if (value === null) return null;
+    const obj = value as Record<string, unknown>;
+    if (parents.indexOf(obj) !== -1) return ["C"];
+    if (parents.length >= MAX_DEPTH || budget < 0) {
+      if (Array.isArray(obj)) return `[Array(${obj.length})]`;
+      if (obj instanceof Map) return `[Map(${obj.size})]`;
+      if (obj instanceof Set) return `[Set(${obj.size})]`;
+      return `[${classNameOf(obj) || "Object"}]`;
+    }
+    parents.push(obj);
+    try {
+      const sub = (item: unknown): unknown => encodeArg(item, parents);
+      const more = (count: number): string => `… ${count} more`;
+      if (Array.isArray(obj)) {
+        const keys = Object.keys(obj);
+        if (keys.length >= obj.length) {
+          const items: unknown[] = [];
+          for (let i = 0; i < obj.length; i++) {
+            if (budget <= 0) {
+              items.push(more(obj.length - i));
+              break;
+            }
+            items.push(sub(obj[i]));
+          }
+          return ["A", items];
+        }
+        const entries: unknown[] = [];
+        for (const key of keys) {
+          if (budget <= 0) break;
+          const index = Number(key);
+          if (String(index) === key && index < obj.length) {
+            entries.push([index, sub(obj[index])]);
+          }
+        }
+        return ["a", obj.length, entries];
+      }
+      if (obj instanceof Date) return ["D", sub(obj.getTime())];
+      if (obj instanceof RegExp) return ["R", obj.source, obj.flags];
+      if (obj instanceof Map) {
+        const entries: unknown[] = [];
+        let skipped = 0;
+        obj.forEach((item, key) => {
+          if (budget <= 0) skipped++;
+          else entries.push([sub(key), sub(item)]);
+        });
+        if (skipped) entries.push([more(skipped), ["u"]]);
+        return ["M", entries];
+      }
+      if (obj instanceof Set) {
+        const items: unknown[] = [];
+        let skipped = 0;
+        obj.forEach((item) => {
+          if (budget <= 0) skipped++;
+          else items.push(sub(item));
+        });
+        if (skipped) items.push(more(skipped));
+        return ["S", items];
+      }
+      const isError = obj instanceof Error;
+      const props: Record<string, unknown> = Object.create(null);
+      const keys = Object.keys(obj);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i] as string;
+        if (
+          isError &&
+          (key === "name" ||
+            key === "message" ||
+            key === "stack" ||
+            key === "cause")
+        ) {
+          continue;
+        }
+        if (budget <= 0) {
+          props["…"] = more(keys.length - i);
+          break;
+        }
+        props[key] = sub(obj[key]);
+      }
+      const className = classNameOf(obj);
+      if (isError) {
+        const error = obj as unknown as Error;
+        const encoded: unknown[] = [
+          "E",
+          className,
+          String(error.name),
+          String(error.message),
+          error.stack === undefined ? null : String(error.stack),
+          props,
+        ];
+        if ("cause" in error) encoded.push(sub(error.cause));
+        return encoded;
+      }
+      if (!className || className === "Object") return props;
+      return ["O", className, props];
+    } finally {
+      parents.pop();
+    }
+  };
+
+  const serializeArgs = (args: unknown[]): unknown[] => {
+    budget = MAX_VALUES;
     return args.map((arg) => {
       try {
-        return devalueStringify(arg);
+        return encodeArg(arg, []);
       } catch {
-        return devalueStringify(String(arg));
+        try {
+          return String(arg);
+        } catch {
+          return "[Unserializable]";
+        }
       }
     });
   };
@@ -35,20 +173,13 @@ const _setupMainThreadConsole = (): void => {
     return `${LOG_ID_PREFIX}-${Date.now()}-${Math.random()}`;
   };
 
-  // Main Thread에서 Background Thread로 로그 전송하는 함수
+  // Sends a log entry from the main thread to the background thread
   const sendLogToBackground = runOnBackground((entry: LogEntry): void => {
     const state = globalThis.__LYNX_CONSOLE__?.state;
     if (!state) return;
 
-    // devalue 문자열을 원래 타입으로 복원
-    entry.args = entry.args.map((arg) => {
-      if (typeof arg !== "string") {
-        throw new Error(
-          `[LynxConsole] Expected devalue string, got ${typeof arg}`,
-        );
-      }
-      return devalueParse(arg);
-    });
+    // Restore args encoded on the main thread to their original types
+    entry.args = entry.args.map(decodeMainThreadArg);
 
     if (state.logs) {
       pushCapped(state.logs, entry, state.maxLogs ?? MAX_LOG_ENTRIES);
@@ -67,7 +198,7 @@ const _setupMainThreadConsole = (): void => {
     info: originalConsole.info.bind(originalConsole),
   };
 
-  // web lynx-core의 "NYI: ..." 노이즈 로그 필터 (main thread 제약으로 인라인)
+  // Filters web lynx-core's noisy "NYI: ..." logs (inlined due to main-thread limits)
   const isUnimplementedApiNoise = (args: unknown[]): boolean => {
     return (
       typeof SystemInfo !== "undefined" &&
@@ -78,12 +209,12 @@ const _setupMainThreadConsole = (): void => {
     );
   };
 
-  // Main Thread console 오버라이드
+  // Override the main-thread console
   LOG_METHODS.forEach((method) => {
     const original = originalMethods[method];
     originalConsole[method] = ((...args: unknown[]) => {
       if (isUnimplementedApiNoise(args)) return;
-      // 원본 console 호출
+      // Call the original console
       original(...args);
 
       const serializedArgs = serializeArgs(args);

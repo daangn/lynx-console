@@ -40,7 +40,6 @@
     "@lynx-js/types": ">=3.6.0"
   },
   "dependencies": {
-    "devalue": "^5.9.2",
     "javascript-stringify": "^2.1.0"
   },
   "repository": {

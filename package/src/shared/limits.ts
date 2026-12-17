@@ -13,10 +13,11 @@ export const normalizeLimit = (
     ? Math.floor(value)
     : fallback;
 
-export const pushCapped = <T>(list: T[], entry: T, max: number): T[] => {
+// A function declaration, not a generic arrow: the ReactLynx test loader parses .ts as TSX
+export function pushCapped<T>(list: T[], entry: T, max: number): T[] {
   list.push(entry);
   return list.length > max ? list.splice(0, list.length - max) : [];
-};
+}
 
 export const truncateBody = (body: string): string =>
   body.length > MAX_BODY_LENGTH

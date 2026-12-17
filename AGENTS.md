@@ -22,6 +22,7 @@ yarn build:example  # build example bundles (lynx / web)
 yarn dev:docs       # docs dev server
 yarn build:site     # docs + demo → docs/doc_build
 yarn check          # biome check
+yarn test           # package tests (rstest, ReactLynx testing library)
 yarn format         # biome fix
 ```
 
@@ -49,6 +50,7 @@ Build settings live in the Pages dashboard: `yarn build:site`, output `docs/doc_
 - Apps don't transpile `node_modules`, so `package/dist` runs as-is on PrimJS (the Lynx JS engine). Keep the source to ES2020. `lib` in `package/tsconfig.json` is narrowed on purpose; don't widen it to silence a type error. Background bundles get Lynx's own `Promise`, which has no `allSettled` / `any` up to Lynx 4.1.
 - Web globals such as `structuredClone`, `queueMicrotask` and `TextDecoder` don't exist in the Lynx runtime, and tsc can't catch them. Avoid them or guard with `typeof`.
 - Main-thread console args are encoded by the inline encoder in `package/src/setup/_setupMainThreadConsole.ts` and decoded by `package/src/shared/mainThreadArgs.ts`. Change both together.
+- Tests run in ReactLynx's dual-thread testing environment, so `"main thread"` functions go through the real worklet transform. Only JSON crosses `runOnMainThread`, so build test values inside a main-thread function. Its loader parses `.ts` as TSX: write generic functions as declarations, not `<T>(…) =>` arrows.
 
 ## References
 

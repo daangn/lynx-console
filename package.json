@@ -15,6 +15,7 @@
     "dev:docs": "yarn workspace lynx-console-docs dev",
     "build:site": "yarn build && yarn build:example && yarn build:docs",
     "check": "biome check",
+    "test": "yarn workspace lynx-console test",
     "format": "biome check --fix --unsafe",
     "release": "changeset publish"
   },

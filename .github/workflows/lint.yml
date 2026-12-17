@@ -27,6 +27,9 @@ jobs:
       - name: Typecheck
         run: yarn workspace lynx-console typecheck
 
+      - name: Test
+        run: yarn test
+
       - name: Build
         run: yarn build
 

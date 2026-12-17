@@ -1,5 +1,15 @@
 # lynx-console-test
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [c60c69c]
+- Updated dependencies [cf077e8]
+- Updated dependencies [7fc1807]
+- Updated dependencies [265c120]
+  - lynx-console@0.16.0
+
 ## 0.1.0
 
 ### Minor Changes

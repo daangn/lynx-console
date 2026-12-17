@@ -1,5 +1,34 @@
 # lynx-console
 
+## 0.16.0
+
+### Minor Changes
+
+- c60c69c: Raise the per-body limit, cap the total size of stored network bodies, and make the entry caps configurable.
+
+  - Request / response bodies are now stored up to 200,000 chars (was 50,000), so typical large JSON responses such as feed pages are kept whole and stay pretty-printed. Streaming responses keep the latest 200,000 chars.
+  - All request and response bodies in the Network tab share a 2,000,000-char budget. When it is exceeded, the oldest entries are dropped first, on top of the 200-entry cap. The newest entry is always kept.
+  - Add `maxLogs` to `initLogMonitor()` and `maxNetworks` to `initNetworkMonitor()` to change how many logs (default 500) and network requests (default 200) are kept. Invalid values (non-numbers, below 1) fall back to the defaults.
+
+- 7fc1807: Stop printing network and performance records to the console, and remove the `console` option.
+
+  - `initNetworkMonitor()` and `initPerformanceMonitor()` no longer print a summary line plus the entry for every request and performance entry. Lynx's `console.*` turns its arguments into strings even without DevTool attached, so each request cost an allocation as large as its bodies, and the DevTool inspector or Sentry console breadcrumbs could keep the entries alive.
+  - The `console` option and the `MonitorConsoleOptions` type are removed. Remove the `console` key from the options you pass to `initNetworkMonitor()` / `initPerformanceMonitor()`; keep `maxNetworks` if you set it.
+  - To inspect requests from Lynx DevTool, read `globalThis.__LYNX_CONSOLE__.state.networks` (and `performances`) in the DevTool console. The in-app Log tab still shows network and performance rows as before.
+
+### Patch Changes
+
+- cf077e8: Build `dist` with an ES2020 target so syntax PrimJS (the Lynx JS engine) can't parse, such as `??=`, `||=` and `static {}`, is lowered. The current output is unchanged.
+- 265c120: Drop the `devalue` dependency used to serialize main-thread console args, and replace it with a small in-repo encoder and decoder to cut bundle size (main thread about 6.7 KB → 1.9 KB, background about 4.5 KB → 1.6 KB, minified). Apps no longer need to add `devalue` to `source.include`.
+
+  Values logged on the main thread now show up more faithfully:
+
+  - `Error` comes back as a real `Error`, keeping built-in types such as `TypeError`, `name`, `message`, `stack`, `cause` and own fields.
+  - Class instances keep their fields and class name (`Foo`).
+  - Functions show as `ƒ name()`.
+  - `undefined`, `NaN`, `Infinity`, `-0`, BigInt, `Date`, `RegExp`, `Map`, `Set` and sparse arrays are preserved, and circular references show as `[Circular]`.
+  - Encoding stops at 10 levels deep and 5000 values per console call, so logging a large object doesn't stall the main thread. Values past the limit show as `[Object]`, `[Array(3)]` or `… 12 more`.
+
 ## 0.15.1
 
 ### Patch Changes

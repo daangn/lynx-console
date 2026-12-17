@@ -40,7 +40,7 @@ export default defineConfig({
     },
     lynx: {
       source: {
-        // 스트리밍 예제는 로컬 SSE 서버가 있어야 해서 Lynx dev 빌드에만 넣어요
+        // The streaming example needs the local SSE server, so it's only in the Lynx dev build
         entry: isDev ? { streaming: './src/streaming/index.tsx' } : {},
       },
     },
@@ -56,16 +56,13 @@ export default defineConfig({
         `http://${getLocalIP()}:${Number(process.env.SSE_PORT) || 3100}`,
       ),
     },
-    include: [
-      { and: [packageDir, { not: /[\\/]node_modules[\\/]/ }] },
-      /[\\/]node_modules[\\/]devalue[\\/]/,
-    ],
+    include: [{ and: [packageDir, { not: /[\\/]node_modules[\\/]/ }] }],
   },
   output: {
     assetPrefix: process.env.ASSET_PREFIX ?? `http://${getLocalIP()}:<port>/`,
   },
   server: {
-    // 다른 프로젝트가 3000 을 쓰고 있으면 PORT=3010 yarn dev:example 처럼 바꿔 띄워요
+    // If another project uses 3000, run on another port, e.g. PORT=3010 yarn dev:example
     port: Number(process.env.PORT) || 3000,
   },
 
@@ -90,8 +87,8 @@ export default defineConfig({
       },
     }),
     pluginReactLynx({}),
-    // 이 설정이 켜진 페이지는 모든 fetch 가 네이티브 스트리밍 경로로 가요.
-    // 다른 페이지가 영향을 받지 않게 streaming 엔트리에만 넣어요
+    // Every fetch on a page with this setting goes through the native streaming path.
+    // Keep it on the streaming entry only so other pages aren't affected
     pluginEntryPageConfig({
       streaming: { enableFetchAPIStandardStreaming: true },
     }),

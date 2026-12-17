@@ -26,12 +26,16 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "rstest run"
   },
   "devDependencies": {
     "@lynx-js/react": "^0.129.4",
+    "@lynx-js/react-rsbuild-plugin": "^0.22.4",
     "@lynx-js/types": "^3.9.0",
+    "@rstest/core": "^0.12.6",
     "@types/react": "^18.3.28",
+    "jsdom": "^26",
     "tsdown": "^0.20.1",
     "typescript": "^5.9.3"
   },
@@ -40,7 +44,6 @@
     "@lynx-js/types": ">=3.6.0"
   },
   "dependencies": {
-    "devalue": "^5.9.2",
     "javascript-stringify": "^2.1.0"
   },
   "repository": {

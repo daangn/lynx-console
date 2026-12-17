@@ -1,4 +1,5 @@
-import { stringify } from "javascript-stringify";
+import { stringify as baseStringify } from "javascript-stringify";
+import { MAIN_THREAD_FUNCTION } from "../shared/mainThreadArgs";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight, type ThemeColors } from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
@@ -10,6 +11,20 @@ import { parseConsoleArgs } from "../utils/parseFormat";
 import "./ConsolePanel.css";
 import { NetworkLogRow } from "./NetworkLogRow";
 import { PerformanceListItem } from "./PerformanceListItem";
+
+// Functions can't cross the thread boundary, so the main thread sends only
+// their name. Render those placeholders as `ƒ name()`.
+const stringify = (value: unknown, space?: number) =>
+  baseStringify(
+    value,
+    (item, _space, next) =>
+      typeof item === "function" &&
+      (item as unknown as Record<symbol, unknown>)[MAIN_THREAD_FUNCTION]
+        ? String(item)
+        : next(item),
+    space,
+    { references: true },
+  );
 
 export function getLevelColor(colors: ThemeColors, level: LogLevel): string {
   switch (level) {
@@ -67,7 +82,7 @@ interface LogItemProps {
   searchQuery?: string | undefined;
 }
 
-// Log 탭과 필터 탭이 같이 쓰는 로그 한 줄이에요
+// A single log row, shared by the Log tab and the filter tabs
 export const LogItem = ({
   log,
   expandedArgs,
@@ -76,7 +91,7 @@ export const LogItem = ({
 }: LogItemProps) => {
   const colors = useThemeColors();
 
-  // 네트워크 모니터가 찍은 로그는 Network 탭 항목과 같은 UI 로 보여줘요
+  // Logs from the network monitor use the same UI as Network tab items
   const network = getNetworkLogEntry(log);
   if (network) {
     const key = `${log.id}-network`;
@@ -90,7 +105,7 @@ export const LogItem = ({
     );
   }
 
-  // 성능 모니터가 찍은 로그는 Perf 탭 항목과 같은 UI 로 보여줘요
+  // Logs from the performance monitor use the same UI as Perf tab items
   const perf = getPerformanceLogEntry(log);
   if (perf) {
     const key = `${log.id}-performance`;
@@ -218,8 +233,7 @@ export const LogItem = ({
         const values = Array.from(arg.values()).map((v) => stringify(v));
         jsonString = `{\n${values.join(", ")}\n}`;
       } else {
-        jsonString =
-          stringify(arg, null, 2, { references: true }) ?? String(arg);
+        jsonString = stringify(arg, 2) ?? String(arg);
       }
 
       return (

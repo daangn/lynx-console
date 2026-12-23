@@ -21,36 +21,51 @@ const LUCIDE_ICONS = path.join(
   "icons",
 );
 
-// 24dp at 3x
-const SIZE = 72;
+// Icons are baked at the largest size the UI draws them, for 3x screens
+const SCALE = 3;
+// Anti-aliasing needs far fewer than 256 alpha steps, and fewer steps compress much better
+const ALPHA_LEVELS = 16;
 
-// Name used in code -> Lucide icon file name
+// Name used in code -> [Lucide icon file name, largest `size` passed to <Icon> (px)].
+// Raise the size here before drawing an icon larger, or it will look blurry
 const ICONS = {
-  all: "list",
-  terminal: "terminal",
-  network: "globe",
-  performance: "zap",
-  trash: "trash-2",
-  chevronRight: "chevron-right",
-  enter: "corner-down-left",
-  arrowDown: "arrow-down",
-  chevronDown: "chevron-down",
-  chevronUp: "chevron-up",
-  search: "search",
-  close: "x",
-  reload: "rotate-cw",
+  all: ["list", 16],
+  terminal: ["terminal", 16],
+  network: ["globe", 16],
+  performance: ["zap", 16],
+  trash: ["trash-2", 16],
+  chevronRight: ["chevron-right", 18],
+  enter: ["corner-down-left", 16],
+  arrowDown: ["arrow-down", 14],
+  chevronDown: ["chevron-down", 14],
+  chevronUp: ["chevron-up", 14],
+  search: ["search", 16],
+  close: ["x", 14],
+  reload: ["rotate-cw", 16],
 };
 
 const entries = [];
-for (const [name, file] of Object.entries(ICONS)) {
+for (const [name, [file, size]] of Object.entries(ICONS)) {
   const source = await readFile(path.join(LUCIDE_ICONS, `${file}.svg`), "utf8");
-  // Only the alpha channel matters, since tint-color recolors every opaque pixel
+  const px = size * SCALE;
   const svg = source
-    .replace('width="24"', `width="${SIZE}"`)
-    .replace('height="24"', `height="${SIZE}"`)
+    .replace('width="24"', `width="${px}"`)
+    .replace('height="24"', `height="${px}"`)
     .replace("currentColor", "#000");
-  const webp = await sharp(Buffer.from(svg))
-    .webp({ lossless: true })
+  // Only the alpha channel matters, since tint-color recolors every opaque pixel
+  const { data, info } = await sharp(Buffer.from(svg))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const step = 255 / (ALPHA_LEVELS - 1);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = 0;
+    data[i + 1] = 0;
+    data[i + 2] = 0;
+    data[i + 3] = Math.round(Math.round(data[i + 3] / step) * step);
+  }
+  const webp = await sharp(data, { raw: info })
+    .webp({ lossless: true, effort: 6 })
     .toBuffer();
   entries.push(
     `  ${name}: "data:image/webp;base64,${webp.toString("base64")}",`,

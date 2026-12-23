@@ -3,6 +3,7 @@
 // working. They get their color from the `tint-color` attribute.
 //
 // Icons come from Lucide (https://lucide.dev, ISC) through the `lucide-static` package.
+// Their license texts ship in THIRD_PARTY_NOTICES.md: update its icon list when this map changes.
 // To add one, map a name to its Lucide file name below and run:
 //   yarn workspace lynx-console build:icons
 import { readFile, writeFile } from "node:fs/promises";

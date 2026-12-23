@@ -21,7 +21,8 @@
   "types": "dist/index.d.mts",
   "files": [
     "dist",
-    "src"
+    "src",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "build": "tsdown",

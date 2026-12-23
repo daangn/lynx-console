@@ -5,20 +5,21 @@ import {
   useRef,
   useState,
 } from "@lynx-js/react";
-import type { BaseEvent, InputInputEvent, NodesRef } from "@lynx-js/types";
+import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
 import { matchesSearchQuery } from "../utils/logSearch";
 import "./ConsolePanel.css";
-import { getLevelColor } from "./LogItem";
+import { Icon } from "../icons/Icon";
+import { Chips } from "./Chips";
 import { LogList } from "./LogList";
+import { SearchField } from "./SearchField";
 
 export const LOG_LEVELS: LogLevel[] = ["log", "info", "warn", "error"];
 
-let closeFilterDropdown: (() => void) | null = null;
-
-export const dismissFilterDropdown = () => closeFilterDropdown?.();
+// Right margin of the search field (8) + trash button (28)
+const HEADER_TRAILING_WIDTH = 36;
 
 interface LevelFilter {
   enabled: Set<LogLevel>;
@@ -29,11 +30,13 @@ interface LogPanelProps {
   allEntries: LogEntry[];
   // 필터 탭 · 레벨로 이미 걸러진 로그예요
   logs: LogEntry[];
-  // 필터 전 전체 개수예요. "3 / 42" 로 지금 얼마나 좁혔는지 보여줘요
+  // Number of logs in this tab, before level and search narrowing. Used as the denominator of "3 / 42"
   totalCount: number;
+  // Text shown when this tab has no logs at all
+  emptyText: string;
   clearLogs: () => void;
   renderEntry?: ((entry: LogEntry) => ReactNode) | undefined;
-  // 주면 레벨 드롭다운을 그려요. Log 탭을 켰을 때만 와요
+  // When given, renders the level chips. Only passed while the Log tab is on
   levelFilter?: LevelFilter | undefined;
   // Network 전용 화면과 같은 검색어를 써요
   searchQuery: string;
@@ -44,6 +47,7 @@ export const LogPanel = ({
   logs,
   allEntries,
   totalCount,
+  emptyText,
   clearLogs,
   renderEntry,
   levelFilter,
@@ -51,7 +55,7 @@ export const LogPanel = ({
   setSearchQuery,
 }: LogPanelProps) => {
   const colors = useThemeColors();
-  const [filterOpen, setFilterOpen] = useState(false);
+  const [headerWidth, setHeaderWidth] = useState(0);
   const searchInputRef = useRef<NodesRef>(null);
 
   useEffect(() => {
@@ -62,171 +66,96 @@ export const LogPanel = ({
     }
   }, []);
 
-  useEffect(() => {
-    closeFilterDropdown = () => setFilterOpen(false);
-    return () => {
-      closeFilterDropdown = null;
+  // Per-level counts shown on the chips, before the level filter applies
+  const levelCounts = useMemo(() => {
+    const counts: Record<LogLevel, number> = {
+      log: 0,
+      info: 0,
+      warn: 0,
+      error: 0,
     };
-  }, []);
-
-  // 드롭다운이 사라지는 동안 열린 채로 남지 않게 해요
-  useEffect(() => {
-    if (!levelFilter) setFilterOpen(false);
-  }, [levelFilter]);
+    for (const entry of allEntries) {
+      if (entry.source === undefined && entry.level in counts) {
+        counts[entry.level] += 1;
+      }
+    }
+    return counts;
+  }, [allEntries]);
 
   const visibleLogs = useMemo(
     () => logs.filter((log) => matchesSearchQuery(log, searchQuery)),
     [logs, searchQuery],
   );
 
-  const isFiltered = visibleLogs.length !== totalCount;
+  // With chips, the search field pushes them out and grows to the full row. The chips come back when search closes
+  const searchOpenWidth =
+    levelFilter && headerWidth > 0
+      ? headerWidth - HEADER_TRAILING_WIDTH
+      : undefined;
 
   return (
-    <view
-      className={"cp-logContainer"}
-      bindtap={() => {
-        if (filterOpen) setFilterOpen(false);
-      }}
-    >
-      <view className={"cp-logHeader"}>
+    <view className={"cp-logContainer"}>
+      <view
+        className={"cp-toolbar"}
+        bindlayoutchange={(e) => setHeaderWidth(e.detail.width)}
+      >
         {levelFilter && (
-          <view className={"cp-filterWrapper"}>
-            <view
-              className={"cp-filterButton"}
-              style={{ backgroundColor: colors.bg.neutralWeak }}
-              catchtap={() => setFilterOpen((v) => !v)}
-            >
+          <Chips
+            items={LOG_LEVELS.map((level) => ({
+              key: level,
+              label: level.toUpperCase(),
+              count: levelCounts[level],
+            }))}
+            isActive={(key) => levelFilter.enabled.has(key as LogLevel)}
+            onTap={(key) => levelFilter.toggle(key as LogLevel)}
+          />
+        )}
+        {/* With chips, push the search button to the right edge */}
+        {levelFilter && <view className={"cp-headerSpacer"} />}
+        <SearchField
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          inputRef={searchInputRef}
+          placeholder="Search logs, url, request & response..."
+          openWidth={searchOpenWidth}
+          // Shows how many of the total the search matched
+          trailing={
+            // Nested text does not inherit font size on Android, so use two sibling texts and center them vertically
+            <view className={"cp-logCount"}>
               <text
-                className={"cp-filterButtonText t3"}
+                className={"t2"}
                 style={{
-                  fontWeight: fontWeight.medium,
+                  fontWeight: fontWeight.bold,
                   color: colors.fg.neutralMuted,
                 }}
               >
-                Filter ▼
+                {String(visibleLogs.length)}
               </text>
-            </view>
-            {filterOpen && (
-              <view
-                className={"cp-filterDropdown"}
-                style={{
-                  backgroundColor: colors.bg.layerFloating,
-                  borderColor: colors.stroke.neutralSubtle,
-                }}
-                catchtap={() => {}}
-              >
-                {LOG_LEVELS.map((level) => (
-                  <view
-                    key={level}
-                    className={"cp-filterOption"}
-                    bindtap={() => levelFilter.toggle(level)}
-                  >
-                    <text
-                      className={"cp-filterCheckbox t3"}
-                      style={{
-                        fontWeight: fontWeight.medium,
-                        color: getLevelColor(colors, level),
-                      }}
-                    >
-                      {levelFilter.enabled.has(level) ? "✅" : "⬜"}
-                    </text>
-                    <text
-                      className={"cp-filterLabel t3"}
-                      style={{
-                        fontWeight: fontWeight.medium,
-                        color: getLevelColor(colors, level),
-                      }}
-                    >
-                      {level.toUpperCase()}
-                    </text>
-                  </view>
-                ))}
-              </view>
-            )}
-          </view>
-        )}
-        <view
-          className={"cp-searchWrapper"}
-          style={{ borderBottomColor: colors.stroke.neutralSubtle }}
-        >
-          <text
-            className={"cp-searchPrompt t6"}
-            style={{
-              fontWeight: fontWeight.medium,
-              color: colors.fg.placeholder,
-            }}
-          >
-            {"›"}
-          </text>
-          <input
-            ref={searchInputRef}
-            className={"cp-searchInput t3"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.neutral,
-              caretColor: colors.palette.green600,
-            }}
-            placeholder="Search logs, url, request & response..."
-            bindinput={(e: BaseEvent<"bindinput", InputInputEvent>) =>
-              setSearchQuery(e.detail.value)
-            }
-          />
-          {searchQuery.length > 0 && (
-            <view
-              className={"cp-searchClear"}
-              bindtap={() => {
-                setSearchQuery("");
-                searchInputRef.current
-                  ?.invoke({ method: "setValue", params: { value: "" } })
-                  .exec();
-              }}
-            >
               <text
-                className={"cp-searchClearText t3"}
+                className={"t2"}
                 style={{
-                  fontWeight: fontWeight.medium,
-                  color: colors.fg.placeholder,
+                  fontWeight: fontWeight.regular,
+                  color: colors.fg.neutralSubtle,
                 }}
               >
-                ✕
+                {` / ${totalCount}`}
               </text>
             </view>
-          )}
-        </view>
-        <text
-          className={"cp-logCount t2"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
-          }}
-        >
-          {isFiltered
-            ? `${visibleLogs.length} / ${totalCount}`
-            : String(totalCount)}
-        </text>
+          }
+        />
         <view
           className={"cp-clearButton"}
           style={{ backgroundColor: colors.bg.neutralWeak }}
           bindtap={clearLogs}
         >
-          <text
-            className={"cp-clearButtonText t3"}
-            style={{
-              fontWeight: fontWeight.medium,
-              color: colors.fg.neutralMuted,
-            }}
-          >
-            🗑
-          </text>
+          <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
         </view>
       </view>
       <LogList
         logs={visibleLogs}
         allEntries={allEntries}
         emptyText={
-          totalCount === 0
-            ? 'No logs yet. Try console.log("Hello!")'
-            : "No logs match the current filter."
+          totalCount === 0 ? emptyText : "No logs match the current filter."
         }
         renderEntry={renderEntry}
         searchQuery={searchQuery}

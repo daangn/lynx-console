@@ -17,8 +17,12 @@
 }
 
 .pp-clearButton {
-  padding: 3px 6px;
-  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
 }
 
 .pp-list {
@@ -27,9 +31,9 @@
 
 .pp-placeholder {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  height: 100%;
 }
 
 .pp-item {

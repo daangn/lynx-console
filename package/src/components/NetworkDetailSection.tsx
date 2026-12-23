@@ -6,6 +6,7 @@ import { fontWeight } from "../styles/theme";
 import { formatResponseBody } from "../utils/formatBody";
 import { HighlightText, textIncludes } from "./HighlightText";
 import "./NetworkPanel.css";
+import { Icon } from "../icons/Icon";
 
 interface NetworkDetailSectionProps {
   section: "request" | "response";
@@ -67,15 +68,11 @@ export const NetworkDetailSection = ({
           className={"np-detailSectionHeader"}
           bindtap={() => setManualOpen(!headersOpen)}
         >
-          <text
-            className={"t2"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.neutralSubtle,
-            }}
-          >
-            {headersOpen ? "▼" : "▶"}
-          </text>
+          <Icon
+            name={headersOpen ? "chevronDown" : "chevronRight"}
+            color={colors.fg.neutralSubtle}
+            size={12}
+          />
           <text
             className={"t3"}
             style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
@@ -167,7 +164,7 @@ export const NetworkDetailSection = ({
                   fontWeight: fontWeight.regular,
                 }}
               >
-                {showLogConfirm ? "✓ logged" : "log"}
+                {showLogConfirm ? "logged" : "log"}
               </text>
             </view>
           )}

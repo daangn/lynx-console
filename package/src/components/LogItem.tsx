@@ -1,14 +1,20 @@
 import { stringify as baseStringify } from "javascript-stringify";
 import { MAIN_THREAD_FUNCTION } from "../shared/mainThreadArgs";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight, type ThemeColors } from "../styles/theme";
+import {
+  adaptStyleToTheme,
+  fontWeight,
+  type ThemeColors,
+} from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
+import { REPL_ECHO_FORMAT } from "../utils/consoleStyle";
 import {
   getNetworkLogEntry,
   getPerformanceLogEntry,
 } from "../utils/networkLog";
 import { parseConsoleArgs } from "../utils/parseFormat";
 import "./ConsolePanel.css";
+import { Icon } from "../icons/Icon";
 import { NetworkLogRow } from "./NetworkLogRow";
 import { PerformanceListItem } from "./PerformanceListItem";
 
@@ -171,15 +177,11 @@ export const LogItem = ({
       return (
         <view className={"cp-argObject"}>
           <view className={"cp-argObjectHeader"} bindtap={() => toggleArg(key)}>
-            <text
-              className={"cp-toggleIndicator t2"}
-              style={{
-                color: colors.fg.neutralSubtle,
-                fontWeight: fontWeight.regular,
-              }}
-            >
-              {isExpanded ? "▼" : "▶"}
-            </text>
+            <Icon
+              name={isExpanded ? "chevronDown" : "chevronRight"}
+              color={colors.fg.neutralSubtle}
+              size={12}
+            />
             <text
               className={"cp-argString t3"}
               style={{ color: strColor, fontWeight: fontWeight.regular }}
@@ -239,15 +241,11 @@ export const LogItem = ({
       return (
         <view className={"cp-argObject"}>
           <view className={"cp-argObjectHeader"} bindtap={() => toggleArg(key)}>
-            <text
-              className={"cp-toggleIndicator t2"}
-              style={{
-                color: colors.fg.neutralSubtle,
-                fontWeight: fontWeight.regular,
-              }}
-            >
-              {isExpanded ? "▼" : "▶"}
-            </text>
+            <Icon
+              name={isExpanded ? "chevronDown" : "chevronRight"}
+              color={colors.fg.neutralSubtle}
+              size={12}
+            />
             <text
               className={"cp-argObjectPreview t3"}
               style={{
@@ -289,6 +287,7 @@ export const LogItem = ({
   };
 
   const { segments, rest } = parseConsoleArgs(log.args);
+  const isReplEcho = log.args[0] === REPL_ECHO_FORMAT;
   const baseTextStyle = {
     color: getStringColor(colors, log.level),
     fontWeight: fontWeight.regular,
@@ -334,12 +333,27 @@ export const LogItem = ({
       <view className={"cp-logArgsContainer"}>
         {segments.map((seg, index) => {
           const key = `${log.id}-seg-${index.toString()}`;
+          // The `>` of an echoed code line is drawn with the same icon as the input, not as text
+          if (isReplEcho && index === 0) {
+            return (
+              <view key={key} className={"cp-replEchoPrompt"}>
+                <Icon
+                  name="chevronRight"
+                  color={colors.fg.neutralSubtle}
+                  size={12}
+                />
+              </view>
+            );
+          }
           return wrap(
             key,
             seg.type === "text" ? (
               <text
                 className={"cp-argString t3"}
-                style={{ ...baseTextStyle, ...seg.style }}
+                style={{
+                  ...baseTextStyle,
+                  ...adaptStyleToTheme(seg.style, colors),
+                }}
               >
                 {seg.text}
               </text>

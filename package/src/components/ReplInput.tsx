@@ -1,10 +1,18 @@
 import { useRef, useState } from "@lynx-js/react";
 import type { BaseEvent, InputInputEvent, NodesRef } from "@lynx-js/types";
+import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, isDarkColors } from "../styles/theme";
+import {
+  REPL_ECHO_FORMAT,
+  REPL_ECHO_PROMPT_STYLE,
+} from "../utils/consoleStyle";
 import "./ConsolePanel.css";
 
 const runCode = (code: string) => {
+  // Log the code first so it is clear which code a result belongs to.
+  // Pass it through %s so a % in the code is not read as a format specifier
+  console.log(REPL_ECHO_FORMAT, REPL_ECHO_PROMPT_STYLE, "", code);
   try {
     // biome-ignore lint: intentional REPL tool
     const result = eval(code);
@@ -24,6 +32,8 @@ export const ReplInput = () => {
   const [code, setCode] = useState("");
   const inputRef = useRef<NodesRef>(null);
 
+  const hasCode = code.trim().length > 0;
+
   const handleRun = () => {
     const trimmed = code.trim();
     if (!trimmed) return;
@@ -36,45 +46,43 @@ export const ReplInput = () => {
   };
 
   return (
-    <view className={"cp-replInputRow"}>
-      <text
-        className={"cp-replPrompt t10"}
-        style={{
-          fontWeight: fontWeight.medium,
-          color: colors.fg.placeholder,
-        }}
-      >
-        {"›"}
-      </text>
+    <view
+      className={"cp-replInputRow"}
+      style={{ backgroundColor: colors.palette.gray100 }}
+    >
+      <Icon
+        name="chevronRight"
+        color={hasCode ? colors.fg.neutral : colors.fg.placeholder}
+        size={18}
+      />
       <input
         ref={inputRef}
-        className={"cp-replInput t5"}
+        className={
+          isDarkColors(colors)
+            ? "cp-replInput cp-replInput--dark t4"
+            : "cp-replInput t4"
+        }
         style={{
           fontWeight: fontWeight.regular,
           color: colors.fg.neutral,
           caretColor: colors.palette.green600,
         }}
-        placeholder="enter code..."
+        placeholder="Run JavaScript"
         bindinput={(e: BaseEvent<"bindinput", InputInputEvent>) =>
           setCode(e.detail.value)
         }
         bindconfirm={handleRun}
       />
-      <view
-        className={"cp-replRunButton"}
-        style={{ backgroundColor: colors.palette.green100 }}
-        bindtap={handleRun}
-      >
-        <text
-          className={"cp-replRunButtonText t3"}
-          style={{
-            fontWeight: fontWeight.medium,
-            color: colors.palette.green600,
-          }}
+      {/* Show the run button only when there is input */}
+      {hasCode && (
+        <view
+          className={"cp-replRunButton"}
+          style={{ backgroundColor: colors.bg.layerFloating }}
+          bindtap={handleRun}
         >
-          Run
-        </text>
-      </view>
+          <Icon name="enter" color={colors.fg.neutral} size={16} />
+        </view>
+      )}
     </view>
   );
 };

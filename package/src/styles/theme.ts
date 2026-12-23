@@ -109,3 +109,58 @@ export function getColors(theme: Theme) {
 }
 
 export type ThemeColors = ReturnType<typeof getColors>;
+
+// Light palette color -> the dark palette color in the same slot
+let lightToDark: Record<string, string> | undefined;
+
+// Only the colors used by the `%c` styles in utils/consoleStyle.ts are remapped. Remapping values that
+// several tokens share, such as white, would change colors the app picked itself
+const REMAPPED_TOKENS = [
+  ["palette", "blue100"],
+  ["palette", "blue600"],
+  ["palette", "green100"],
+  ["palette", "green600"],
+  ["palette", "purple100"],
+  ["palette", "purple600"],
+  ["palette", "red100"],
+  ["palette", "red600"],
+  ["palette", "yellow100"],
+  ["palette", "yellow600"],
+  ["fg", "neutral"],
+  ["fg", "neutralSubtle"],
+  ["bg", "neutralWeak"],
+] as const;
+
+const buildLightToDark = (): Record<string, string> => {
+  const map: Record<string, string> = {};
+  for (const [group, key] of REMAPPED_TOKENS) {
+    const light: Record<string, string> = lightColors[group];
+    const dark: Record<string, string> = darkColors[group];
+    const from = light[key];
+    const to = dark[key];
+    if (from !== undefined && to !== undefined) map[from] = to;
+  }
+  return map;
+};
+
+/**
+ * `%c` styles are written with light palette values, so in dark theme they are swapped for the dark color in the same slot.
+ * Colors outside the palette were chosen by the author and are left as they are.
+ */
+export function adaptStyleToTheme(
+  style: Record<string, string> | undefined,
+  colors: ThemeColors,
+): Record<string, string> | undefined {
+  if (!style || colors !== darkColors) return style;
+  if (!lightToDark) lightToDark = buildLightToDark();
+  const result: Record<string, string> = {};
+  for (const key of Object.keys(style)) {
+    const value = style[key] as string;
+    result[key] = lightToDark[value.toLowerCase()] ?? value;
+  }
+  return result;
+}
+
+export function isDarkColors(colors: ThemeColors): boolean {
+  return colors === darkColors;
+}

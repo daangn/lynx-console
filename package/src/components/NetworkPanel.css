@@ -2,34 +2,6 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding-top: 4px;
-}
-
-.np-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 3px;
-}
-
-.np-searchWrapper {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex: 1;
-  margin-right: 8px;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-  gap: 8px;
-}
-
-.np-searchInput {
-  flex: 1;
-}
-
-.np-searchClear {
-  padding: 2px 4px;
 }
 
 .np-matchNav {
@@ -45,7 +17,7 @@
 }
 
 .np-matchNavButton {
-  padding: 1px 5px;
+  padding: 3px 5px;
   border-radius: 4px;
 }
 
@@ -54,8 +26,13 @@
 }
 
 .np-clearButton {
-  padding: 3px 6px;
-  border-radius: 4px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
 }
 
 .np-list {
@@ -64,9 +41,9 @@
 
 .np-placeholder {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  height: 100%;
 }
 
 .np-item {

@@ -127,8 +127,8 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                 <text
                   className="fb-title t4"
                   style={{
-                    fontWeight: "400",
-                    color: colors.palette.staticWhite,
+                    fontWeight: "500",
+                    color: colors.bg.layerDefault,
                   }}
                 >
                   LynxConsole
@@ -139,7 +139,7 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                     className="fb-subtitle t3"
                     style={{
                       fontWeight: "400",
-                      color: colors.palette.staticWhite,
+                      color: colors.bg.layerDefault,
                     }}
                   >
                     {`${latestFcp?.name ?? "FCP"}: ${latestFcp?.duration ? latestFcp.duration.toFixed(2) : "--"}ms`}

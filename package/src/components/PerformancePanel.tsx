@@ -3,6 +3,7 @@ import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { PerformanceEntryData } from "../types";
 import "./PerformancePanel.css";
+import { Icon } from "../icons/Icon";
 import { PerformanceListItem } from "./PerformanceListItem";
 
 interface PerformancePanelProps {
@@ -37,15 +38,7 @@ export const PerformancePanel = ({
             className={"pp-clearButton"}
             style={{ backgroundColor: colors.bg.neutralWeak }}
           >
-            <text
-              className={"pp-clearButtonText t3"}
-              style={{
-                fontWeight: fontWeight.medium,
-                color: colors.fg.neutralMuted,
-              }}
-            >
-              🗑
-            </text>
+            <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
           </view>
         </view>
         <view className={"pp-placeholder"}>
@@ -83,15 +76,7 @@ export const PerformancePanel = ({
           className={"pp-clearButton"}
           style={{ backgroundColor: colors.bg.neutralWeak }}
         >
-          <text
-            className={"pp-clearButtonText t3"}
-            style={{
-              fontWeight: fontWeight.medium,
-              color: colors.fg.neutralMuted,
-            }}
-          >
-            🗑
-          </text>
+          <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
         </view>
       </view>
 

@@ -25,6 +25,7 @@
   ],
   "scripts": {
     "build": "tsdown",
+    "build:icons": "node scripts/build-icons.mjs",
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "test": "rstest run"
@@ -36,6 +37,8 @@
     "@rstest/core": "^0.12.6",
     "@types/react": "^18.3.28",
     "jsdom": "^26",
+    "lucide-static": "^1.94.0",
+    "sharp": "^0.35.6",
     "tsdown": "^0.20.1",
     "typescript": "^5.9.3"
   },

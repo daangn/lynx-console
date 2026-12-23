@@ -62,8 +62,6 @@ export const NetworkPanel = ({
         activeIndex={search.activeIndex}
         goToMatch={search.goToMatch}
         clearNetworks={clearNetworks}
-        matchedCount={search.matchedCount}
-        totalCount={networks.length}
       />
 
       {networks.length === 0 ? (

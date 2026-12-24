@@ -171,7 +171,7 @@ Lynx has no clipboard API, so the console can't copy on its own. Pass a copy fun
 get copy buttons that call it with the text.
 
 ```tsx
-<LynxConsole onCopy={(text) => copyToClipboard(text)} />
+<LynxConsole onCopy={copy} />
 ```
 
 - `cURL` — builds the request as a `curl` command with its method, URL, headers and body.

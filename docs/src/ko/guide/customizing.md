@@ -168,7 +168,7 @@ Lynx에는 클립보드 API가 없어서 콘솔이 직접 복사할 수 없어�
 버튼을 누를 때 그 함수가 텍스트를 받아요.
 
 ```tsx
-<LynxConsole onCopy={(text) => copyToClipboard(text)} />
+<LynxConsole onCopy={copy} />
 ```
 
 - `cURL` — 요청을 `curl` 명령으로 만들어요. 메서드 · URL · 헤더 · 본문이 들어가요.

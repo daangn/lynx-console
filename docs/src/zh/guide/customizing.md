@@ -165,7 +165,7 @@ Lynx 没有剪贴板 API，控制台无法自己复制。把复制函数传给 `
 点击时会用对应的文本调用这个函数。
 
 ```tsx
-<LynxConsole onCopy={(text) => copyToClipboard(text)} />
+<LynxConsole onCopy={copy} />
 ```
 
 - `cURL` — 把请求生成为 `curl` 命令，包含方法、URL、请求头和正文。

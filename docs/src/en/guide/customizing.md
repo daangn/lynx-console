@@ -167,12 +167,11 @@ where it is available.
 
 ## Wiring up copy buttons
 
-Lynx has no clipboard API, so the console can't copy on its own. Pass `onCopy` and Network entries get copy buttons
-that hand you the text. Write it to the clipboard with your app's native module.
+Lynx has no clipboard API, so the console can't copy on its own. Pass a copy function as `onCopy` and Network entries
+get copy buttons that call it with the text.
 
 ```tsx
-// MyClipboardModule stands for a native module your app provides. lynx-console ships none
-<LynxConsole onCopy={(text) => NativeModules.MyClipboardModule.setString(text)} />
+<LynxConsole onCopy={(text) => copyToClipboard(text)} />
 ```
 
 - `cURL` — builds the request as a `curl` command with its method, URL, headers and body.

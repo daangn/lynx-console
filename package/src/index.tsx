@@ -54,8 +54,8 @@ export interface LynxConsoleProps {
    */
   useOverlay?: boolean;
   /**
-   * Receives the text when a copy button is tapped. Lynx has no clipboard API, so write it
-   * to the clipboard with your own native module. Copy buttons only show when this is set.
+   * Copy function that receives the text when a copy button is tapped.
+   * Copy buttons only show when this is set.
    */
   onCopy?: (text: string) => void;
 }

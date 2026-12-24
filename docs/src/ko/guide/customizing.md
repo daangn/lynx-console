@@ -164,12 +164,11 @@ LynxView 가 아니라 기기 화면 비율로 정하고 `safeAreaInsetBottom` �
 
 ## 복사 버튼 연결하기
 
-Lynx에는 클립보드 API가 없어서 콘솔이 직접 복사할 수 없어요. `onCopy`를 넘기면 Network 항목에 복사 버튼이 생기고,
-누른 텍스트를 받아요. 앱의 네이티브 모듈로 클립보드에 써요.
+Lynx에는 클립보드 API가 없어서 콘솔이 직접 복사할 수 없어요. `onCopy`에 복사 함수를 넘기면 Network 항목에 복사 버튼이 생기고,
+버튼을 누를 때 그 함수가 텍스트를 받아요.
 
 ```tsx
-// MyClipboardModule은 앱이 직접 만든 네이티브 모듈을 가리키는 예시 이름이에요. lynx-console은 이런 모듈을 제공하지 않아요
-<LynxConsole onCopy={(text) => NativeModules.MyClipboardModule.setString(text)} />
+<LynxConsole onCopy={(text) => copyToClipboard(text)} />
 ```
 
 - `cURL` — 요청을 `curl` 명령으로 만들어요. 메서드 · URL · 헤더 · 본문이 들어가요.

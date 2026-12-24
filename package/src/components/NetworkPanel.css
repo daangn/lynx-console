@@ -90,7 +90,7 @@
   display: flex;
   flex-direction: row;
   gap: 4px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 .np-tab {
@@ -101,8 +101,9 @@
 .np-tabContent {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 12px;
+  gap: 16px;
+  /* The section title adds 3px of its own, so the tabs sit evenly between the URL and the title */
+  padding-top: 9px;
 }
 
 .np-detailSectionHeader {

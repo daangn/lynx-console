@@ -1,0 +1,26 @@
+.dp-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Same height as the toolbar on the other tabs, but it takes its own space, since the box below would show through the chips */
+.dp-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  min-height: 31px;
+  margin-top: 4px;
+  padding-bottom: 3px;
+}
+
+.dp-scroll {
+  flex: 1;
+}
+
+.dp-box {
+  margin: 5px 0 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+}

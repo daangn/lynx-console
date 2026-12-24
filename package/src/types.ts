@@ -117,6 +117,8 @@ declare global {
           logSubscribe?: (listener: (entry: LogEntry) => void) => () => void;
 
           networks?: NetworkEntry[];
+          // When the first request since the last clear started. Outlives its entry
+          networksStartTime?: number;
           maxNetworks?: number;
           networksMap?: Map<string, NetworkEntry>;
           networkListeners?: Set<(entry: NetworkEntry) => void>;

@@ -6,7 +6,7 @@
 
 The icons in `src/icons/icons.generated.ts` are rasterized from [Lucide](https://lucide.dev) (`lucide-static` 1.94.0) by `scripts/build-icons.mjs`.
 
-Icons used: `arrow-down`, `braces`, `chevron-down`, `chevron-right`, `chevron-up`, `circle-x`, `corner-down-left`, `globe`, `info`, `list`, `rotate-cw`, `search`, `terminal`, `trash-2`, `triangle-alert`, `x`, `zap`.
+Icons used: `arrow-down`, `braces`, `chart-gantt`, `chevron-down`, `chevron-right`, `chevron-up`, `circle-x`, `corner-down-left`, `globe`, `info`, `list`, `rotate-cw`, `search`, `terminal`, `trash-2`, `triangle-alert`, `x`, `zap`.
 
 ```
 ISC License

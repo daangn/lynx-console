@@ -26,6 +26,12 @@
   margin-right: 8px;
 }
 
+/* The search button's shadow would fade the edge of this one */
+.np-chartButton {
+  z-index: 1;
+  margin-right: 8px;
+}
+
 .np-clearButton {
   display: flex;
   flex-shrink: 0;
@@ -54,6 +60,8 @@
 
 .np-method {
   flex-shrink: 0;
+  /* Fits DELETE, so paths line up */
+  min-width: 48px;
 }
 
 /* Status codes are always three digits, so they lead the row and line up */
@@ -183,4 +191,45 @@
   flex: 1;
   align-items: center;
   justify-content: flex-end;
+}
+
+.np-chart {
+  flex: 1;
+}
+
+/* Same side padding as an opened Perf entry */
+.np-chartSection {
+  padding: 0 8px;
+}
+
+/* Cut below the tapped row, with the request in between */
+.np-chartBox--top {
+  padding-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.np-chartBox--bottom {
+  padding-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.np-chartDetail {
+  position: relative;
+  padding: 4px 0;
+}
+
+/* Scrolling to it leaves the tapped row right below the toolbar */
+.np-chartAnchor {
+  position: absolute;
+  top: -64px;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.np-chartNote {
+  margin-top: 8px;
+  margin-bottom: 10px;
 }

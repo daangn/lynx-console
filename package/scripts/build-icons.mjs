@@ -34,6 +34,7 @@ const ICONS = {
   network: ["globe", 16],
   performance: ["zap", 16],
   data: ["braces", 16],
+  chart: ["chart-gantt", 16],
   trash: ["trash-2", 16],
   chevronRight: ["chevron-right", 18],
   enter: ["corner-down-left", 16],

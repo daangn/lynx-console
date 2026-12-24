@@ -8,12 +8,10 @@ import { isExpandable } from "../utils/inspectValue";
 import {
   type EntryMetric,
   formatMs,
-  formatTick,
   getDetails,
   getMetrics,
   getSubject,
   getSummary,
-  getTicks,
   getTimeline,
   isFailedEntry,
   type Timeline,
@@ -23,6 +21,7 @@ import {
 import { CopyButton } from "./CopyButton";
 import { DetailTabs } from "./DetailTabs";
 import { NetworkTableRow } from "./NetworkTableRow";
+import { TimelineChart } from "./TimelineChart";
 import { ValueTree } from "./ValueTree";
 import "./NetworkPanel.css";
 import "./PerformanceListItem.css";
@@ -121,104 +120,31 @@ const Metrics = ({ metrics }: { metrics: EntryMetric[] }) => {
 const Waterfall = ({ timeline }: { timeline: Timeline }) => {
   const colors = useThemeColors();
   const { start, end, rows } = timeline;
-  const total = end - start;
-  const percent = (ms: number) =>
-    `${(total > 0 ? (ms / total) * 100 : 0).toFixed(2)}%`;
-  const legend = SOURCES.filter(({ source }) =>
-    rows.some((row) => row.source === source),
-  );
 
   return (
-    <view>
-      {legend.length > 1 && (
-        <view className={"pp-legend"}>
-          {legend.map(({ source, label }) => (
-            <view key={source} className={"pp-legendItem"}>
-              <view
-                className={"pp-legendDot"}
-                style={{ backgroundColor: getSourceColor(colors, source) }}
-              />
-              <text
-                className={"t1"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: colors.fg.neutralSubtle,
-                }}
-              >
-                {label}
-              </text>
-            </view>
-          ))}
-        </view>
-      )}
-      <view className={"pp-timeline"}>
-        <view className={"pp-grid"}>
-          {getTicks(total).map((tick) => (
-            <view
-              key={tick.toString()}
-              className={"pp-tick"}
-              style={{ left: percent(tick) }}
-            >
-              <text
-                className={"pp-tickLabel t1"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: colors.fg.placeholder,
-                }}
-              >
-                {formatTick(tick)}
-              </text>
-              <view
-                className={"pp-tickLine"}
-                style={{ backgroundColor: colors.stroke.neutralWeak }}
-              />
-            </view>
-          ))}
-        </view>
-        {rows.map((row) => (
-          <view key={row.key} className={"pp-stage"}>
-            <text
-              className={"pp-stageLabel t1"}
-              text-maxline="1"
-              style={{
-                fontWeight: fontWeight.regular,
-                color:
-                  row.source === "gap"
-                    ? colors.fg.placeholder
-                    : colors.fg.neutralMuted,
-              }}
-            >
-              {row.label}
-            </text>
-            <view className={"pp-track"}>
-              <view
-                className={"pp-bar"}
-                style={{
-                  // Late bars are placed from the right, so the thinnest ones stay inside
-                  ...(row.start - start > total / 2
-                    ? { right: percent(end - row.end) }
-                    : { left: percent(row.start - start) }),
-                  width: percent(row.end - row.start),
-                  backgroundColor: getSourceColor(colors, row.source),
-                }}
-              />
-            </view>
-            <text
-              className={"pp-stageValue t1"}
-              style={{
-                fontWeight: fontWeight.regular,
-                color: colors.fg.neutralSubtle,
-              }}
-            >
-              {/* A moment has no length, so it says when it happened */}
-              {row.moment
-                ? `@${formatMs(row.start - start)}`
-                : formatMs(row.end - row.start)}
-            </text>
-          </view>
-        ))}
-      </view>
-    </view>
+    <TimelineChart
+      total={end - start}
+      legend={SOURCES.filter(({ source }) =>
+        rows.some((row) => row.source === source),
+      ).map(({ source, label }) => ({
+        label,
+        color: getSourceColor(colors, source),
+      }))}
+      rows={rows.map((row) => ({
+        key: row.key,
+        label: row.label,
+        labelColor:
+          row.source === "gap" ? colors.fg.placeholder : colors.fg.neutralMuted,
+        // A moment has no length, so it says when it happened
+        value: row.moment
+          ? `@${formatMs(row.start - start)}`
+          : formatMs(row.end - row.start),
+        valueColor: colors.fg.neutralSubtle,
+        start: row.start - start,
+        end: row.end - start,
+        color: getSourceColor(colors, row.source),
+      }))}
+    />
   );
 };
 

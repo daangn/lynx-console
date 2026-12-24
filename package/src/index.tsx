@@ -11,6 +11,7 @@ import { ConsolePanel } from "./components/ConsolePanel.jsx";
 import "./components/FloatingButton.css";
 import "./styles/tokens.css";
 import { FloatingButton } from "./components/FloatingButton.jsx";
+import { CopyContext } from "./hooks/CopyContext";
 import { FloatingButtonPositionContext } from "./hooks/FloatingButtonPositionContext";
 import { useLatestFcp } from "./hooks/useLatestFcp";
 import { readSystemInfoViewport, useViewport } from "./hooks/useViewport";
@@ -52,6 +53,11 @@ export interface LynxConsoleProps {
    * LynxConsole is mounted. The host app must register the `overlay` element.
    */
   useOverlay?: boolean;
+  /**
+   * Copy function that receives the text when a copy button is tapped.
+   * Copy buttons only show when this is set.
+   */
+  onCopy?: (text: string) => void;
 }
 
 const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
@@ -65,6 +71,7 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
       initialPosition,
       renderFloatingButton,
       useOverlay = false,
+      onCopy,
     },
     ref: ForwardedRef<LynxConsoleHandle>,
   ) => {
@@ -161,10 +168,12 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                 viewportWidth={viewportWidth}
                 useOverlay={useOverlay}
               >
-                <ConsolePanel
-                  customTabs={customTabs}
-                  showDataTab={showDataTab}
-                />
+                <CopyContext.Provider value={onCopy}>
+                  <ConsolePanel
+                    customTabs={customTabs}
+                    showDataTab={showDataTab}
+                  />
+                </CopyContext.Provider>
               </BottomSheet>
             )}
           </view>

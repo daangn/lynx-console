@@ -165,6 +165,18 @@ than the LynxView, and `safeAreaInsetBottom` is measured from the bottom of the 
 `<overlay>` is not built into the Lynx Engine. The host app has to register it, so turn this on only
 where it is available.
 
+## Wiring up copy buttons
+
+Lynx has no clipboard API, so the console can't copy on its own. Pass a copy function as `onCopy` and Network entries
+get copy buttons that call it with the text.
+
+```tsx
+<LynxConsole onCopy={copy} />
+```
+
+- `cURL` — builds the request as a `curl` command with its method, URL, headers and body.
+- `Copy` — gives the request or response body as is.
+
 ## Replacing the floating button
 
 ### 1. Use your own button

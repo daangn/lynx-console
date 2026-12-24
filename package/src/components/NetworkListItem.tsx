@@ -16,8 +16,6 @@ import {
   getStatusText,
   TABS,
 } from "../utils/networkFormat";
-import { toCurl } from "../utils/toCurl";
-import { CopyButton } from "./CopyButton";
 import { HighlightText } from "./HighlightText";
 import { NetworkDetailSection } from "./NetworkDetailSection";
 import { NetworkGeneralSection } from "./NetworkGeneralSection";
@@ -149,9 +147,6 @@ export const NetworkListItem = ({
                 </view>
               );
             })}
-            <view className={"np-tabsActions"}>
-              <CopyButton label="cURL" getText={() => toCurl(network)} />
-            </view>
           </view>
 
           {/* Tab Content */}

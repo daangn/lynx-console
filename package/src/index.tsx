@@ -11,7 +11,6 @@ import { ConsolePanel } from "./components/ConsolePanel.jsx";
 import "./components/FloatingButton.css";
 import "./styles/tokens.css";
 import { FloatingButton } from "./components/FloatingButton.jsx";
-import { CopyContext } from "./hooks/CopyContext";
 import { FloatingButtonPositionContext } from "./hooks/FloatingButtonPositionContext";
 import { useLatestFcp } from "./hooks/useLatestFcp";
 import { readSystemInfoViewport, useViewport } from "./hooks/useViewport";
@@ -53,11 +52,6 @@ export interface LynxConsoleProps {
    * LynxConsole is mounted. The host app must register the `overlay` element.
    */
   useOverlay?: boolean;
-  /**
-   * Receives the text when a copy button is tapped. Lynx has no clipboard API, so write it
-   * to the clipboard with your own native module. Copy buttons only show when this is set.
-   */
-  onCopy?: (text: string) => void;
 }
 
 const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
@@ -71,7 +65,6 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
       initialPosition,
       renderFloatingButton,
       useOverlay = false,
-      onCopy,
     },
     ref: ForwardedRef<LynxConsoleHandle>,
   ) => {
@@ -168,12 +161,10 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                 viewportWidth={viewportWidth}
                 useOverlay={useOverlay}
               >
-                <CopyContext.Provider value={onCopy}>
-                  <ConsolePanel
-                    customTabs={customTabs}
-                    showDataTab={showDataTab}
-                  />
-                </CopyContext.Provider>
+                <ConsolePanel
+                  customTabs={customTabs}
+                  showDataTab={showDataTab}
+                />
               </BottomSheet>
             )}
           </view>

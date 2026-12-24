@@ -232,7 +232,6 @@ function App() {
 | `customTabs`          | `CustomTab[]`       | `undefined` | 要在控制台里额外显示的自定义标签页 |
 | `showDataTab`         | `boolean`           | `true`      | 是否显示内置的 `Data` 标签页（init data、`lynx.__globalProps` 和 `SystemInfo`） |
 | `useOverlay`          | `boolean`           | `false`     | 在 Lynx `<overlay>` 中打开面板（宿主需注册 `overlay`） |
-| `onCopy`              | `(text: string) => void` | `undefined` | 点击复制按钮时接收对应的文本。只有传入这个值，复制按钮才会显示 |
 | `initialPosition`     | `{ top?: number; left?: number; right?: number; bottom?: number }` | `{ right: 16, bottom: 84 }` | 悬浮按钮的初始位置（px）。四个方向互相独立，所以可以吸附到任意一个角（例如 `{ top: 50, left: 16 }`）。同时设置 `top`/`bottom`（或 `left`/`right`）时，`top`/`left` 生效。用户拖动过按钮之后，保存下来的位置优先。 |
 
 ### `CustomTab`

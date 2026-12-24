@@ -1,5 +1,52 @@
 # lynx-console
 
+## 0.17.0
+
+### Minor Changes
+
+- 6c61df3: Add a built-in `Data` tab that shows init data, `lynx.__globalProps` and `SystemInfo`. Hide it with `showDataTab={false}`.
+- fca5a00: Redesign the console panel.
+
+  - The tab bar is now a segmented control with an explicit `All` segment. Tapping the selected tab no longer turns it off; pick `All` to see everything. The selected tab shows its entry count, and the bar scrolls when the tabs don't fit.
+  - The level dropdown is replaced with level chips, and the search bar with a search field that expands from a magnifier button.
+  - Code run from the REPL is now logged before its result, so it reaches `console.log` as an extra entry.
+  - The jump-to-bottom button only appears when the list is scrolled away from the bottom.
+  - The default floating button is a single capsule that inverts with the theme.
+  - Text glyphs are replaced with Lucide icons, and the built-in `%c` chips follow the dark theme.
+
+- 84508ba: Redesign the log and network rows.
+
+  - Logs take one line: the message first, then the local time. Only `info`, `warn` and `error` carry an icon.
+  - Collapsed objects show a preview such as `{user: 'alice', id: 1}`, and search matches it. Opened objects are a tree whose nested values open one by one.
+  - Network requests take one line with status, method, path, duration and start time. The detail starts with the full URL and the response, and JSON bodies use the same tree.
+  - Times are shown in the local time zone instead of UTC.
+  - The search and clear buttons float over the list, so the list gets more room.
+  - The initialization logs start with a plain `[LynxConsole]` instead of a green tag.
+  - The Network tab follows new requests and shows a jump-to-bottom button, like the Log tab. It stays in place while a request is open or a search is on.
+
+- 1f70b88: Improve what the monitors capture.
+
+  - `fetch` now returns the response as soon as it arrives. The network monitor reads the body from a copy afterwards, so the Network tab fills in the response body a moment later instead of holding the page's response until the body was read.
+  - `console.debug` is captured on both threads and shows up as a `DEBUG` level.
+  - Search now looks inside logged objects, so `console.log("user", { profile: { id: 123 } })` matches `123`. The row opens down to the matching value and highlights it. Custom tab filters still match printed text only.
+  - The request body of `fetch(new Request(...))` is recorded. Binary bodies are replaced with a note, and a plain object passed as the body shows its contents next to `[object Object]`, which is what is actually sent.
+  - While the console is open, bursts of logs, requests and performance entries are drawn in batches of 50ms instead of one render per entry. Rows already in the log list are not rendered again when a new log arrives.
+  - Network search now scrolls to the match itself. Moving through matches inside a long body used to leave the view at the top of the body.
+
+- 0fb3147: Add the `onCopy` prop.
+
+  - Network entries get a `cURL` button and body `Copy` buttons that pass the text to the host app, which writes it to the clipboard. Lynx has no clipboard API, so the buttons only show when `onCopy` is set.
+  - The `Print to console` button on network bodies is removed. `Copy` takes its place when `onCopy` is set.
+
+- 5899d81: Redesign the Perf tab.
+
+  - Entries take one line: the name, the headline metric (FCP, FMP or FSP) or the duration, and the time.
+  - An opened entry uses the same layout as a network request, with Timeline, Details and Raw tabs.
+  - Timeline draws every timing in the entry along a time scale: engine stages, the background thread, the framework and the host platform. Time that no stage covers is marked as `Not measured`.
+  - Raw shows the entry as a tree, with a Copy button when `onCopy` is set.
+  - Lazy bundles are recorded too, with their download and decode time, size and load result.
+  - The jump-to-bottom button no longer stays at the bottom of the list on iOS after a tall row is opened.
+
 ## 0.16.0
 
 ### Minor Changes

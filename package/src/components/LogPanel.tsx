@@ -42,6 +42,7 @@ interface LogPanelProps {
   emptyText: string;
   clearLogs: () => void;
   renderEntry?: ((entry: LogEntry) => ReactNode) | undefined;
+  showPerformanceIcon?: boolean | undefined;
   // When given, renders the level chips. Only passed while the Log tab is on
   levelFilter?: LevelFilter | undefined;
   // Network 전용 화면과 같은 검색어를 써요
@@ -56,6 +57,7 @@ export const LogPanel = ({
   emptyText,
   clearLogs,
   renderEntry,
+  showPerformanceIcon,
   levelFilter,
   searchQuery,
   setSearchQuery,
@@ -115,6 +117,7 @@ export const LogPanel = ({
         }
         renderEntry={renderEntry}
         searchQuery={filterQuery}
+        showPerformanceIcon={showPerformanceIcon}
       />
       <FloatingToolbar
         onWidthChange={setHeaderWidth}

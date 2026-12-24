@@ -18,6 +18,7 @@ import {
 } from "../utils/networkFormat";
 import { toCurl } from "../utils/toCurl";
 import { CopyButton } from "./CopyButton";
+import { DetailTabs } from "./DetailTabs";
 import { HighlightText } from "./HighlightText";
 import { NetworkDetailSection } from "./NetworkDetailSection";
 import { NetworkGeneralSection } from "./NetworkGeneralSection";
@@ -121,38 +122,13 @@ export const NetworkListItem = ({
           </view>
 
           {/* Tabs */}
-          <view className={"np-tabs"}>
-            {TABS.map(({ tab, label }) => {
-              const isActive = activeTab === tab;
-              return (
-                <view
-                  key={tab}
-                  className={"np-tab"}
-                  style={{
-                    backgroundColor: isActive
-                      ? colors.bg.neutralWeak
-                      : "transparent",
-                  }}
-                  bindtap={() => onSelectTab(tab)}
-                >
-                  <text
-                    className={"t2"}
-                    style={{
-                      fontWeight: fontWeight.medium,
-                      color: isActive
-                        ? colors.fg.neutral
-                        : colors.fg.neutralSubtle,
-                    }}
-                  >
-                    {label}
-                  </text>
-                </view>
-              );
-            })}
-            <view className={"np-tabsActions"}>
-              <CopyButton label="cURL" getText={() => toCurl(network)} />
-            </view>
-          </view>
+          <DetailTabs
+            tabs={TABS}
+            activeTab={activeTab}
+            onSelectTab={onSelectTab}
+          >
+            <CopyButton label="cURL" getText={() => toCurl(network)} />
+          </DetailTabs>
 
           {/* Tab Content */}
           <view className={"np-tabContent"}>

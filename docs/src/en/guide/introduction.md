@@ -14,7 +14,7 @@ Read console logs, `fetch` traffic, and performance metrics on a real device, wi
   keyword search, and a REPL.
 - **Main thread console** — logs from `'main thread'` functions are captured too.
 - **Network** — every `fetch` request with its method, status, headers, request body, and response.
-- **Performance** — FCP and the other Lynx performance entries, including the raw entry payload.
+- **Performance** — FCP and the other Lynx performance entries, with a timeline of every stage the engine recorded and the raw entry.
 
 Tabs are not rendered for monitors you did not initialize.
 

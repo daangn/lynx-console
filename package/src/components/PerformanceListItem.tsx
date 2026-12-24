@@ -1,277 +1,388 @@
-import { stringify } from "javascript-stringify";
+import { type ReactNode, useState } from "@lynx-js/react";
+import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight, type ThemeColors } from "../styles/theme";
 import type { PerformanceEntryData } from "../types";
-import { extractFcpMetrics } from "../utils/extractFcp";
 import { formatTime } from "../utils/formatTime";
-import "./PerformancePanel.css";
+import { isExpandable } from "../utils/inspectValue";
+import {
+  type EntryMetric,
+  formatMs,
+  formatTick,
+  getDetails,
+  getMetrics,
+  getSubject,
+  getSummary,
+  getTicks,
+  getTimeline,
+  isFailedEntry,
+  type Timeline,
+  type TimelineRow,
+  type TimingSource,
+} from "../utils/performanceDetails";
+import { CopyButton } from "./CopyButton";
+import { DetailTabs } from "./DetailTabs";
+import { NetworkTableRow } from "./NetworkTableRow";
+import { ValueTree } from "./ValueTree";
+import "./NetworkPanel.css";
+import "./PerformanceListItem.css";
 
-const formatDuration = (ms?: number): string => {
-  if (ms === undefined) return "-";
-  return `${ms.toFixed(2)}ms`;
+const SOURCES: { source: TimingSource; label: string }[] = [
+  { source: "engine", label: "Engine" },
+  { source: "background", label: "Background thread" },
+  { source: "framework", label: "Framework" },
+  { source: "platform", label: "Platform" },
+];
+
+const getSourceColor = (
+  colors: ThemeColors,
+  source: TimelineRow["source"],
+): string => {
+  switch (source) {
+    case "engine":
+      return colors.palette.blue600;
+    case "background":
+      return colors.palette.purple600;
+    case "framework":
+      return colors.palette.green600;
+    case "platform":
+      return colors.palette.yellow600;
+    case "gap":
+      return colors.palette.gray400;
+  }
 };
 
-const getPrimaryFcpLabel = (entry: PerformanceEntryData): string => {
-  const fcpMetrics = extractFcpMetrics(entry);
-  if (!fcpMetrics) return "";
-
-  const { totalFcp, lynxFcp, fcp } = fcpMetrics;
-
-  if (totalFcp?.duration !== undefined) {
-    return `totalFcp: ${formatDuration(totalFcp.duration)}`;
-  }
-  if (lynxFcp?.duration !== undefined) {
-    return `lynxFcp: ${formatDuration(lynxFcp.duration)}`;
-  }
-  if (fcp?.duration !== undefined) {
-    return `fcp: ${formatDuration(fcp.duration)}`;
-  }
-  return "";
-};
-
-function getEntryTypeColors(colors: ThemeColors, entryType: string) {
-  switch (entryType) {
-    case "init":
-      return {
-        color: colors.palette.blue600,
-        backgroundColor: colors.palette.blue100,
-      };
-    case "metric":
-      return {
-        color: colors.palette.green600,
-        backgroundColor: colors.palette.green100,
-      };
-    case "pipeline":
-      return {
-        color: colors.palette.purple600,
-        backgroundColor: colors.palette.purple100,
-      };
-    case "resource":
-      return {
-        color: colors.palette.yellow600,
-        backgroundColor: colors.palette.yellow100,
-      };
-    default:
-      return {
-        color: colors.fg.neutral,
-        backgroundColor: colors.bg.neutralWeak,
-      };
-  }
+interface SectionProps {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
 }
 
-interface PerformanceListItemProps {
-  perf: PerformanceEntryData;
-  expanded: boolean;
-  onToggle: () => void;
-}
-
-// Perf 탭과 Log 탭이 같이 쓰는 성능 엔트리 한 항목이에요
-export const PerformanceListItem = ({
-  perf,
-  expanded,
-  onToggle,
-}: PerformanceListItemProps) => {
+const Section = ({ title, action, children }: SectionProps) => {
   const colors = useThemeColors();
-  const fcpMetrics = extractFcpMetrics(perf);
-  const hasFcp = fcpMetrics !== null;
-  const primaryFcp = getPrimaryFcpLabel(perf);
-  const { totalFcp, lynxFcp, fcp } = fcpMetrics ?? {};
-
   return (
-    <view className={"pp-item"}>
-      <view className={"pp-itemHeader"} bindtap={onToggle}>
+    <view>
+      <view className={"np-detailSectionHeader"}>
         <text
-          className={"pp-entryType t2"}
-          style={{
-            fontWeight: fontWeight.bold,
-            ...getEntryTypeColors(colors, perf.entryType),
-          }}
+          className={"np-detailSectionTitle t3"}
+          style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
         >
-          {perf.entryType}
+          {title}
         </text>
-        <text
-          className={"pp-entryName t2"}
-          style={{
-            fontWeight: fontWeight.medium,
-            color: colors.fg.neutral,
-          }}
-        >
-          {perf.name}
-        </text>
-        <text
-          className={"pp-timestamp t2"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
-          }}
-        >
-          {formatTime(perf.timestamp)}
-        </text>
+        {action}
       </view>
+      <view
+        className={"np-dataBox"}
+        style={{ backgroundColor: colors.palette.gray100 }}
+      >
+        {children}
+      </view>
+    </view>
+  );
+};
 
-      <view bindtap={onToggle}>
-        {hasFcp && primaryFcp && (
+const Metrics = ({ metrics }: { metrics: EntryMetric[] }) => {
+  const colors = useThemeColors();
+  return (
+    <view className={"np-table"}>
+      {metrics.map(({ key, label, duration, from }) => (
+        <view key={key} className={"pp-metric"}>
           <text
-            className={"pp-fcpHighlight t3"}
+            className={"np-tableKey t3"}
             style={{
-              fontWeight: fontWeight.bold,
-              color: colors.palette.blue600,
-              backgroundColor: colors.palette.blue100,
+              fontWeight: fontWeight.regular,
+              color: colors.fg.neutralSubtle,
             }}
           >
-            {primaryFcp}
+            {label}
           </text>
-        )}
-      </view>
+          <text
+            className={"pp-metricValue t3"}
+            style={{ fontWeight: fontWeight.regular, color: colors.fg.neutral }}
+          >
+            {formatMs(duration)}
+          </text>
+          <text
+            className={"pp-metricFrom t1"}
+            text-maxline="1"
+            style={{
+              fontWeight: fontWeight.regular,
+              color: colors.fg.placeholder,
+            }}
+          >
+            {from ? `from ${from}` : ""}
+          </text>
+        </view>
+      ))}
+    </view>
+  );
+};
 
-      {expanded && (
-        <view className={"pp-detailsContainer"}>
-          {hasFcp && fcpMetrics && (
-            <view className={"pp-fcpSection"}>
-              {totalFcp !== undefined && (
-                <view
-                  className={"pp-fcpMetric"}
-                  style={{ backgroundColor: colors.bg.layerDefault }}
-                >
-                  <view className={"pp-fcpMetricHeader"}>
-                    <text
-                      className={"pp-fcpMetricName t2"}
-                      style={{
-                        fontWeight: fontWeight.bold,
-                        color: colors.fg.neutral,
-                      }}
-                    >
-                      전체 FCP
-                    </text>
-                    <text
-                      className={"pp-fcpMetricValue t1"}
-                      style={{
-                        fontWeight: fontWeight.bold,
-                        color: colors.palette.blue600,
-                      }}
-                    >
-                      {formatDuration(totalFcp.duration)}
-                    </text>
-                  </view>
-                  <text
-                    className={"pp-fcpMetricDescription t3"}
-                    style={{
-                      fontWeight: fontWeight.regular,
-                      color: colors.fg.neutralSubtle,
-                    }}
-                  >
-                    PrepareTemplate Start부터 Paint End 까지 걸리는 시간
-                  </text>
-                </view>
-              )}
+const Waterfall = ({ timeline }: { timeline: Timeline }) => {
+  const colors = useThemeColors();
+  const { start, end, rows } = timeline;
+  const total = end - start;
+  const percent = (ms: number) =>
+    `${(total > 0 ? (ms / total) * 100 : 0).toFixed(2)}%`;
+  const legend = SOURCES.filter(({ source }) =>
+    rows.some((row) => row.source === source),
+  );
 
-              {lynxFcp !== undefined && (
-                <view
-                  className={"pp-fcpMetric"}
-                  style={{ backgroundColor: colors.bg.layerDefault }}
-                >
-                  <view className={"pp-fcpMetricHeader"}>
-                    <text
-                      className={"pp-fcpMetricName t2"}
-                      style={{
-                        fontWeight: fontWeight.bold,
-                        color: colors.fg.neutral,
-                      }}
-                    >
-                      LynxFCP
-                    </text>
-                    <text
-                      className={"pp-fcpMetricValue t1"}
-                      style={{
-                        fontWeight: fontWeight.bold,
-                        color: colors.palette.blue600,
-                      }}
-                    >
-                      {formatDuration(lynxFcp.duration)}
-                    </text>
-                  </view>
-                  <text
-                    className={"pp-fcpMetricDescription t3"}
-                    style={{
-                      fontWeight: fontWeight.regular,
-                      color: colors.fg.neutralSubtle,
-                    }}
-                  >
-                    Bundle Load 시작부터 Paint End 까지 걸리는 시간
-                  </text>
-                </view>
-              )}
-
-              {fcp !== undefined && (
-                <view
-                  className={"pp-fcpMetric"}
-                  style={{ backgroundColor: colors.bg.layerDefault }}
-                >
-                  <view className={"pp-fcpMetricHeader"}>
-                    <text
-                      className={"pp-fcpMetricName t2"}
-                      style={{
-                        fontWeight: fontWeight.bold,
-                        color: colors.fg.neutral,
-                      }}
-                    >
-                      렌더링 FCP
-                    </text>
-                    <text
-                      className={"pp-fcpMetricValue t1"}
-                      style={{
-                        fontWeight: fontWeight.bold,
-                        color: colors.palette.blue600,
-                      }}
-                    >
-                      {formatDuration(fcp.duration)}
-                    </text>
-                  </view>
-                  <text
-                    className={"pp-fcpMetricDescription t3"}
-                    style={{
-                      fontWeight: fontWeight.regular,
-                      color: colors.fg.neutralSubtle,
-                    }}
-                  >
-                    TemplateBundle 준비부터 Paint End 까지 걸리는 시간
-                  </text>
-                </view>
-              )}
-            </view>
-          )}
-
-          {!!perf.rawEntry && (
-            <view
-              className={"pp-rawEntrySection"}
-              style={{ backgroundColor: colors.bg.neutralWeak }}
-            >
+  return (
+    <view>
+      {legend.length > 1 && (
+        <view className={"pp-legend"}>
+          {legend.map(({ source, label }) => (
+            <view key={source} className={"pp-legendItem"}>
+              <view
+                className={"pp-legendDot"}
+                style={{ backgroundColor: getSourceColor(colors, source) }}
+              />
               <text
-                className={"pp-detailTitle t3"}
-                style={{
-                  fontWeight: fontWeight.bold,
-                  color: colors.fg.neutral,
-                }}
-              >
-                Raw Entry
-              </text>
-              <text
-                className={"pp-rawEntry t3"}
+                className={"t1"}
                 style={{
                   fontWeight: fontWeight.regular,
                   color: colors.fg.neutralSubtle,
                 }}
               >
-                {String(
-                  stringify(perf.rawEntry, null, 2, {
-                    references: true,
-                  }),
-                )}
+                {label}
               </text>
             </view>
-          )}
+          ))}
         </view>
       )}
+      <view className={"pp-timeline"}>
+        <view className={"pp-grid"}>
+          {getTicks(total).map((tick) => (
+            <view
+              key={tick.toString()}
+              className={"pp-tick"}
+              style={{ left: percent(tick) }}
+            >
+              <text
+                className={"pp-tickLabel t1"}
+                style={{
+                  fontWeight: fontWeight.regular,
+                  color: colors.fg.placeholder,
+                }}
+              >
+                {formatTick(tick)}
+              </text>
+              <view
+                className={"pp-tickLine"}
+                style={{ backgroundColor: colors.stroke.neutralWeak }}
+              />
+            </view>
+          ))}
+        </view>
+        {rows.map((row) => (
+          <view key={row.key} className={"pp-stage"}>
+            <text
+              className={"pp-stageLabel t1"}
+              text-maxline="1"
+              style={{
+                fontWeight: fontWeight.regular,
+                color:
+                  row.source === "gap"
+                    ? colors.fg.placeholder
+                    : colors.fg.neutralMuted,
+              }}
+            >
+              {row.label}
+            </text>
+            <view className={"pp-track"}>
+              <view
+                className={"pp-bar"}
+                style={{
+                  // Late bars are placed from the right, so the thinnest ones stay inside
+                  ...(row.start - start > total / 2
+                    ? { right: percent(end - row.end) }
+                    : { left: percent(row.start - start) }),
+                  width: percent(row.end - row.start),
+                  backgroundColor: getSourceColor(colors, row.source),
+                }}
+              />
+            </view>
+            <text
+              className={"pp-stageValue t1"}
+              style={{
+                fontWeight: fontWeight.regular,
+                color: colors.fg.neutralSubtle,
+              }}
+            >
+              {/* A moment has no length, so it says when it happened */}
+              {row.moment
+                ? `@${formatMs(row.start - start)}`
+                : formatMs(row.end - row.start)}
+            </text>
+          </view>
+        ))}
+      </view>
+    </view>
+  );
+};
+
+interface PerformanceListItemProps {
+  perf: PerformanceEntryData;
+  // Prefix of the keys that track what is open in this row
+  path: string;
+  isExpanded: (key: string) => boolean;
+  toggle: (key: string) => void;
+}
+
+/** A performance entry, shared by the All and Perf tabs */
+export const PerformanceListItem = ({
+  perf,
+  path,
+  isExpanded,
+  toggle,
+  showIcon,
+}: PerformanceListItemProps & { showIcon: boolean }) => {
+  const colors = useThemeColors();
+  const summary = getSummary(perf);
+  const failed = isFailedEntry(perf);
+
+  return (
+    <view>
+      <view
+        className={"pp-row"}
+        style={{ backgroundColor: failed ? colors.palette.red100 : undefined }}
+        bindtap={() => toggle(path)}
+      >
+        {showIcon && (
+          <Icon
+            name="performance"
+            size={14}
+            color={failed ? colors.palette.red600 : colors.fg.neutralSubtle}
+          />
+        )}
+        <text
+          className={"pp-title t3"}
+          text-maxline="1"
+          style={{ fontWeight: fontWeight.regular, color: colors.fg.neutral }}
+        >
+          {perf.name}
+        </text>
+        {summary && (
+          <text
+            className={"pp-summary t1"}
+            style={{
+              fontWeight: fontWeight.regular,
+              color: failed ? colors.palette.red600 : colors.fg.neutralSubtle,
+            }}
+          >
+            {summary}
+          </text>
+        )}
+        <text
+          className={"pp-time t1"}
+          style={{
+            fontWeight: fontWeight.regular,
+            color: colors.fg.placeholder,
+          }}
+        >
+          {formatTime(perf.timestamp)}
+        </text>
+      </view>
+      {isExpanded(path) && (
+        <PerformanceDetails
+          perf={perf}
+          path={path}
+          isExpanded={isExpanded}
+          toggle={toggle}
+        />
+      )}
+    </view>
+  );
+};
+
+type PerformanceTab = "timeline" | "details" | "raw";
+
+const PerformanceDetails = ({
+  perf,
+  path,
+  isExpanded,
+  toggle,
+}: PerformanceListItemProps) => {
+  const colors = useThemeColors();
+  const [selected, setSelected] = useState<PerformanceTab | null>(null);
+  const subject = getSubject(perf);
+  const metrics = getMetrics(perf);
+  const timeline = getTimeline(perf);
+  const details = getDetails(perf);
+  const { rawEntry } = perf;
+
+  const tabs: { tab: PerformanceTab; label: string }[] = [];
+  if (timeline || metrics.length > 0) {
+    tabs.push({ tab: "timeline", label: "Timeline" });
+  }
+  if (details.length > 0) tabs.push({ tab: "details", label: "Details" });
+  if (isExpandable(rawEntry)) tabs.push({ tab: "raw", label: "Raw" });
+  const activeTab = selected ?? tabs[0]?.tab;
+  if (activeTab === undefined) return null;
+
+  return (
+    <view className={"np-detailsContainer"}>
+      {subject && (
+        <text
+          className={"np-url t3"}
+          style={{
+            fontWeight: fontWeight.regular,
+            color: colors.fg.neutralSubtle,
+          }}
+        >
+          {subject}
+        </text>
+      )}
+      <DetailTabs tabs={tabs} activeTab={activeTab} onSelectTab={setSelected} />
+      <view className={"np-tabContent"}>
+        {activeTab === "timeline" && (
+          <>
+            {metrics.length > 0 && (
+              <Section title="Metrics">
+                <Metrics metrics={metrics} />
+              </Section>
+            )}
+            {timeline && (
+              <Section title="Timeline">
+                <Waterfall timeline={timeline} />
+              </Section>
+            )}
+          </>
+        )}
+        {activeTab === "details" && (
+          <Section title="Details">
+            <view className={"np-table"}>
+              {details.map(([name, value], index) => (
+                <NetworkTableRow
+                  key={`${index.toString()}-${name}`}
+                  name={name}
+                  value={value}
+                />
+              ))}
+            </view>
+          </Section>
+        )}
+        {activeTab === "raw" && isExpandable(rawEntry) && (
+          <Section
+            title="Entry"
+            action={
+              <CopyButton
+                label="Copy"
+                getText={() => JSON.stringify(rawEntry, null, 2)}
+              />
+            }
+          >
+            <ValueTree
+              value={rawEntry}
+              path={`${path}-raw`}
+              isExpanded={isExpanded}
+              toggle={toggle}
+              hideEmptyGutter
+            />
+          </Section>
+        )}
+      </view>
     </view>
   );
 };

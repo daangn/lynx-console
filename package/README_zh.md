@@ -27,7 +27,7 @@ https://github.com/user-attachments/assets/539fe31a-aca4-468d-b673-3b070b21cd08
 
 https://github.com/user-attachments/assets/edda4778-ab8d-4cb9-a3c5-bd8c42c81bde
 
-- **性能监视器** — 追踪 FCP（First Contentful Paint）等性能指标，并附带原始 entry 数据
+- **性能监视器** — 追踪 FCP（First Contentful Paint）等性能指标，并以时间线展示记录到的每个阶段，附带原始 entry 数据
 
 https://github.com/user-attachments/assets/d231bdf5-71bb-483f-9bdb-5843279c1308
 

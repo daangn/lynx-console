@@ -47,9 +47,6 @@
     "@lynx-js/react": ">=0.110.0 <1.0.0",
     "@lynx-js/types": ">=3.6.0"
   },
-  "dependencies": {
-    "javascript-stringify": "^2.1.0"
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/daangn/lynx-console"

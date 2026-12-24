@@ -5940,13 +5940,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"javascript-stringify@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "javascript-stringify@npm:2.1.0"
-  checksum: 10c0/374e74ebff29b94de78da39daa6e530999c58a145aeb293dc21180c4584459b14d9e5721d9bc6ed4eba319c437ef0145c157c946b70ecddcff6668682a002bcc
-  languageName: node
-  linkType: hard
-
 "jest-regex-util@npm:30.5.0":
   version: 30.5.0
   resolution: "jest-regex-util@npm:30.5.0"
@@ -6299,7 +6292,6 @@ __metadata:
     "@lynx-js/types": "npm:^3.9.0"
     "@rstest/core": "npm:^0.12.6"
     "@types/react": "npm:^18.3.28"
-    javascript-stringify: "npm:^2.1.0"
     jsdom: "npm:^26"
     lucide-static: "npm:^1.94.0"
     sharp: "npm:^0.35.6"

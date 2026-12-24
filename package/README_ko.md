@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/539fe31a-aca4-468d-b673-3b070b21cd08
 
 https://github.com/user-attachments/assets/edda4778-ab8d-4cb9-a3c5-bd8c42c81bde
 
-- **성능 모니터** — FCP(First Contentful Paint) 등 성능 지표와 원시 엔트리 데이터를 추적해요
+- **성능 모니터** — FCP(First Contentful Paint) 등 성능 지표를 추적하고, 기록된 모든 단계의 타임라인과 원시 엔트리 데이터를 보여줘요
 
 https://github.com/user-attachments/assets/d231bdf5-71bb-483f-9bdb-5843279c1308
 

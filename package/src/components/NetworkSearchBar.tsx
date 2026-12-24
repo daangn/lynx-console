@@ -1,9 +1,14 @@
-import type { RefObject } from "@lynx-js/react";
+import { type RefObject, useState } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import "./NetworkPanel.css";
 import { Icon } from "../icons/Icon";
+import {
+  FloatingToolbar,
+  getButtonShadow,
+  TOOLBAR_TRAILING_WIDTH,
+} from "./FloatingToolbar";
 import { SearchField } from "./SearchField";
 
 interface NetworkSearchBarProps {
@@ -26,14 +31,18 @@ export const NetworkSearchBar = ({
   clearNetworks,
 }: NetworkSearchBarProps) => {
   const colors = useThemeColors();
+  const [panelWidth, setPanelWidth] = useState(0);
 
   return (
-    <view className={"cp-toolbar"}>
+    <FloatingToolbar onWidthChange={setPanelWidth}>
       <SearchField
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         inputRef={searchInputRef}
         placeholder="Search url, request & response..."
+        openWidth={
+          panelWidth > 0 ? panelWidth - TOOLBAR_TRAILING_WIDTH : undefined
+        }
         onConfirm={() => goToMatch(1)}
         trailing={
           <view className={"np-matchNav"}>
@@ -72,11 +81,14 @@ export const NetworkSearchBar = ({
       />
       <view
         className={"np-clearButton"}
-        style={{ backgroundColor: colors.bg.neutralWeak }}
+        style={{
+          backgroundColor: colors.bg.neutralWeak,
+          boxShadow: getButtonShadow(colors.bg.layerFloating),
+        }}
         bindtap={clearNetworks}
       >
         <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
       </view>
-    </view>
+    </FloatingToolbar>
   );
 };

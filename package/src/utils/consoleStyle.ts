@@ -20,7 +20,6 @@ const ENTRY_TYPE_CHIP: Record<string, string> = {
 };
 const DEFAULT_ENTRY_TYPE_CHIP = `${CHIP}background:#f3f4f5;color:#1a1c20`;
 const FCP_TEXT = "color:#5e98fe;font-weight:bold";
-const BRAND_CHIP = `${CHIP}background:#edfaf6;color:#10ab7d`;
 
 const STATUS_OK = "color:#10ab7d;font-weight:bold";
 const STATUS_FAIL = "color:#fc6a66;font-weight:bold";
@@ -67,13 +66,6 @@ export const formatPerformanceConsoleArgs = (
     FCP_TEXT,
   ];
 };
-
-// "LynxConsole" 초록 칩 뒤에 메시지를 붙여요. 초기화 안내 같은 자체 로그용이에요
-export const formatBrandConsoleArgs = (message: string): ConsoleArgs => [
-  `%cLynxConsole%c ${message}`,
-  BRAND_CHIP,
-  RESET,
-];
 
 // Format used when the REPL logs the code it ran.
 // The console panel recognizes it and draws an icon in place of the `>` character

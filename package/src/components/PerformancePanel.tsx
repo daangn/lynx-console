@@ -4,6 +4,11 @@ import { fontWeight } from "../styles/theme";
 import type { PerformanceEntryData } from "../types";
 import "./PerformancePanel.css";
 import { Icon } from "../icons/Icon";
+import {
+  FloatingToolbar,
+  getButtonShadow,
+  TOOLBAR_SPACE,
+} from "./FloatingToolbar";
 import { PerformanceListItem } from "./PerformanceListItem";
 
 interface PerformancePanelProps {
@@ -17,30 +22,10 @@ export const PerformancePanel = ({
 }: PerformancePanelProps) => {
   const colors = useThemeColors();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  if (performances.length === 0) {
-    return (
-      <view className={"pp-container"}>
-        <view
-          className={"pp-header"}
-          style={{ borderBottomColor: colors.stroke.neutralSubtle }}
-        >
-          <text
-            className={"pp-count t3"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.neutralSubtle,
-            }}
-          >
-            0 entries
-          </text>
-          <view
-            bindtap={clearPerformances}
-            className={"pp-clearButton"}
-            style={{ backgroundColor: colors.bg.neutralWeak }}
-          >
-            <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
-          </view>
-        </view>
+
+  return (
+    <view className={"pp-container"}>
+      {performances.length === 0 ? (
         <view className={"pp-placeholder"}>
           <text
             className={"pp-placeholderText t4"}
@@ -52,47 +37,39 @@ export const PerformancePanel = ({
             No performance data yet...
           </text>
         </view>
-      </view>
-    );
-  }
-
-  return (
-    <view className={"pp-container"}>
-      <view
-        className={"pp-header"}
-        style={{ borderBottomColor: colors.stroke.neutralSubtle }}
-      >
-        <text
-          className={"pp-count t3"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
-          }}
-        >
-          {performances.length} entries
-        </text>
+      ) : (
+        <list scroll-orientation="vertical" className={"pp-list"}>
+          {performances.map((perf, index) => (
+            <list-item key={perf.id} item-key={perf.id}>
+              <view
+                style={{
+                  paddingTop: index === 0 ? `${TOOLBAR_SPACE}px` : "0px",
+                }}
+              >
+                <PerformanceListItem
+                  perf={perf}
+                  expanded={selectedId === perf.id}
+                  onToggle={() =>
+                    setSelectedId(selectedId === perf.id ? null : perf.id)
+                  }
+                />
+              </view>
+            </list-item>
+          ))}
+        </list>
+      )}
+      <FloatingToolbar>
         <view
           bindtap={clearPerformances}
           className={"pp-clearButton"}
-          style={{ backgroundColor: colors.bg.neutralWeak }}
+          style={{
+            backgroundColor: colors.bg.neutralWeak,
+            boxShadow: getButtonShadow(colors.bg.layerFloating),
+          }}
         >
           <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
         </view>
-      </view>
-
-      <list scroll-orientation="vertical" className={"pp-list"}>
-        {performances.map((perf) => (
-          <list-item key={perf.id} item-key={perf.id}>
-            <PerformanceListItem
-              perf={perf}
-              expanded={selectedId === perf.id}
-              onToggle={() =>
-                setSelectedId(selectedId === perf.id ? null : perf.id)
-              }
-            />
-          </list-item>
-        ))}
-      </list>
+      </FloatingToolbar>
     </view>
   );
 };

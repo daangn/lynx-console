@@ -8,7 +8,6 @@ import {
   truncateBody,
 } from "../shared/limits";
 import type { NetworkEntry, NetworkMonitorOptions } from "../types";
-import { formatBrandConsoleArgs } from "../utils/consoleStyle";
 import {
   isStreamingResponse,
   STREAMING_BODY_PLACEHOLDER,
@@ -303,5 +302,5 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
     lynx.fetch = monitoredFetch as typeof lynx.fetch;
   }
 
-  console.log(...formatBrandConsoleArgs("Network monitoring initialized"));
+  console.log("[LynxConsole] Network monitoring initialized");
 };

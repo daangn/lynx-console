@@ -42,6 +42,9 @@ const ICONS = {
   search: ["search", 16],
   close: ["x", 14],
   reload: ["rotate-cw", 16],
+  info: ["info", 14],
+  warn: ["triangle-alert", 14],
+  error: ["circle-x", 14],
 };
 
 const entries = [];

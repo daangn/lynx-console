@@ -1,0 +1,29 @@
+.vt-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+/* Same height as the text line (t3, 18px), so the chevron is centered with the first line */
+.vt-arrow {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 1.125rem;
+  margin-right: 4px;
+}
+
+.vt-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.vt-text--single {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

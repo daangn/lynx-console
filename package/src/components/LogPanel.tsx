@@ -13,13 +13,15 @@ import { matchesSearchQuery } from "../utils/logSearch";
 import "./ConsolePanel.css";
 import { Icon } from "../icons/Icon";
 import { Chips } from "./Chips";
+import {
+  FloatingToolbar,
+  getButtonShadow,
+  TOOLBAR_TRAILING_WIDTH,
+} from "./FloatingToolbar";
 import { LogList } from "./LogList";
 import { SearchField } from "./SearchField";
 
 export const LOG_LEVELS: LogLevel[] = ["log", "info", "warn", "error"];
-
-// Right margin of the search field (8) + trash button (28)
-const HEADER_TRAILING_WIDTH = 36;
 
 interface LevelFilter {
   enabled: Set<LogLevel>;
@@ -87,17 +89,25 @@ export const LogPanel = ({
     [logs, searchQuery],
   );
 
-  // With chips, the search field pushes them out and grows to the full row. The chips come back when search closes
+  // The toolbar is only as wide as its buttons, so the open width comes from the panel.
+  // With chips, the search field pushes them out. They come back when search closes
   const searchOpenWidth =
-    levelFilter && headerWidth > 0
-      ? headerWidth - HEADER_TRAILING_WIDTH
-      : undefined;
+    headerWidth > 0 ? headerWidth - TOOLBAR_TRAILING_WIDTH : undefined;
 
   return (
     <view className={"cp-logContainer"}>
-      <view
-        className={"cp-toolbar"}
-        bindlayoutchange={(e) => setHeaderWidth(e.detail.width)}
+      <LogList
+        logs={visibleLogs}
+        allEntries={allEntries}
+        emptyText={
+          totalCount === 0 ? emptyText : "No logs match the current filter."
+        }
+        renderEntry={renderEntry}
+        searchQuery={searchQuery}
+      />
+      <FloatingToolbar
+        onWidthChange={setHeaderWidth}
+        fullWidth={levelFilter !== undefined}
       >
         {levelFilter && (
           <Chips
@@ -145,21 +155,15 @@ export const LogPanel = ({
         />
         <view
           className={"cp-clearButton"}
-          style={{ backgroundColor: colors.bg.neutralWeak }}
+          style={{
+            backgroundColor: colors.bg.neutralWeak,
+            boxShadow: getButtonShadow(colors.bg.layerFloating),
+          }}
           bindtap={clearLogs}
         >
           <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
         </view>
-      </view>
-      <LogList
-        logs={visibleLogs}
-        allEntries={allEntries}
-        emptyText={
-          totalCount === 0 ? emptyText : "No logs match the current filter."
-        }
-        renderEntry={renderEntry}
-        searchQuery={searchQuery}
-      />
+      </FloatingToolbar>
     </view>
   );
 };

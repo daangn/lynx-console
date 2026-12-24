@@ -1,7 +1,6 @@
 import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
 import { MAX_PERFORMANCE_ENTRIES, pushCapped } from "../shared/limits";
 import type { PerformanceEntryData, PerformanceEntryType } from "../types";
-import { formatBrandConsoleArgs } from "../utils/consoleStyle";
 
 type PerformanceListener = (entry: PerformanceEntryData) => void;
 
@@ -68,5 +67,5 @@ export const initPerformanceMonitor = () => {
     "metric", // MetricFcpEntry(3.6까지) / MetricFspEntry
   ]);
 
-  console.log(...formatBrandConsoleArgs("Performance monitoring initialized"));
+  console.log("[LynxConsole] Performance monitoring initialized");
 };

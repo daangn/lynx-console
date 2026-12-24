@@ -1,16 +1,19 @@
 import type { RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
-import type { NetworkTab } from "../hooks/useNetworkSearch";
+import { matchNode, type NetworkTab } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { NetworkEntry } from "../types";
+import { formatTime } from "../utils/formatTime";
 import {
   extractPath,
   formatDuration,
   getItemBg,
-  getMethodColors,
+  getMethodColor,
+  getPathColor,
   getStatusCodeColor,
   getStatusCodeVariant,
+  getStatusText,
   TABS,
 } from "../utils/networkFormat";
 import { HighlightText } from "./HighlightText";
@@ -43,50 +46,45 @@ export const NetworkListItem = ({
   const colors = useThemeColors();
 
   return (
-    <view
-      className={"np-item"}
-      style={{
-        backgroundColor: getItemBg(colors, network.status),
-        borderBottomColor: colors.stroke.neutralWeak,
-      }}
-    >
-      <view className={"np-itemHeader"} bindtap={onToggle}>
+    <view className={"np-item"}>
+      <view
+        className={"np-itemRow"}
+        style={{ backgroundColor: getItemBg(colors, network) }}
+        bindtap={onToggle}
+      >
         <text
-          className={"np-method t2"}
+          className={"np-statusCode t3"}
+          style={{
+            fontWeight: fontWeight.regular,
+            color: getStatusCodeColor(
+              colors,
+              getStatusCodeVariant(network.status, network.statusCode),
+            ),
+          }}
+        >
+          {getStatusText(network)}
+        </text>
+        <text
+          className={"np-method t3"}
           style={{
             fontWeight: fontWeight.bold,
-            ...getMethodColors(colors, network.method),
+            color: getMethodColor(colors, network.method),
           }}
         >
           {network.method}
         </text>
-        {network.statusCode && (
-          <text
-            className={"np-statusCode t2"}
-            style={{
-              fontWeight: fontWeight.bold,
-              color: getStatusCodeColor(
-                colors,
-                getStatusCodeVariant(network.status, network.statusCode),
-              ),
-            }}
-          >
-            {network.statusCode}
-          </text>
-        )}
-        {network.status === "pending" && (
-          <text
-            className={"np-statusCode t2"}
-            style={{
-              fontWeight: fontWeight.bold,
-              color: colors.fg.neutralSubtle,
-            }}
-          >
-            Pending...
-          </text>
-        )}
+        <HighlightText
+          text={extractPath(network.url)}
+          query={searchQuery}
+          className={"np-path t3"}
+          singleLine
+          style={{
+            fontWeight: fontWeight.regular,
+            color: getPathColor(colors, network),
+          }}
+        />
         <text
-          className={"np-time t2"}
+          className={"np-duration t1"}
           style={{
             fontWeight: fontWeight.regular,
             color: colors.fg.neutralSubtle,
@@ -95,33 +93,31 @@ export const NetworkListItem = ({
           {formatDuration(network.duration)}
         </text>
         <text
-          className={"np-time t2"}
+          className={"np-time t1"}
           style={{
             fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
+            color: colors.fg.placeholder,
           }}
         >
-          {new Date(network.startTime).toISOString()}
+          {formatTime(network.startTime)}
         </text>
       </view>
 
-      <view bindtap={onToggle}>
-        <HighlightText
-          text={extractPath(network.url)}
-          query={searchQuery}
-          className={"np-path t3"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutral,
-          }}
-        />
-      </view>
-
       {expanded && (
-        <view
-          className={"np-detailsContainer"}
-          style={{ borderTopColor: colors.stroke.neutralSubtle }}
-        >
+        <view className={"np-detailsContainer"}>
+          <view ref={getNodeRef(matchNode.url)}>
+            <HighlightText
+              text={network.url}
+              query={searchQuery}
+              activeOccurrence={getActiveOccurrence(matchNode.url)}
+              className={"np-url t3"}
+              style={{
+                fontWeight: fontWeight.regular,
+                color: colors.fg.neutralSubtle,
+              }}
+            />
+          </view>
+
           {/* Tabs */}
           <view className={"np-tabs"}>
             {TABS.map(({ tab, label }) => {
@@ -133,12 +129,12 @@ export const NetworkListItem = ({
                   style={{
                     backgroundColor: isActive
                       ? colors.bg.neutralWeak
-                      : undefined,
+                      : "transparent",
                   }}
                   bindtap={() => onSelectTab(tab)}
                 >
                   <text
-                    className={"np-tabText t4"}
+                    className={"t2"}
                     style={{
                       fontWeight: fontWeight.medium,
                       color: isActive
@@ -156,12 +152,7 @@ export const NetworkListItem = ({
           {/* Tab Content */}
           <view className={"np-tabContent"}>
             {activeTab === "general" && (
-              <NetworkGeneralSection
-                network={network}
-                searchQuery={searchQuery}
-                getActiveOccurrence={getActiveOccurrence}
-                getNodeRef={getNodeRef}
-              />
+              <NetworkGeneralSection network={network} />
             )}
 
             {activeTab === "request" && (

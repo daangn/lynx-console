@@ -233,11 +233,7 @@ const _setupMainThreadConsole = (): void => {
 
   lynxConsole.mainThreadInitialized = true;
 
-  originalConsole.log(
-    "%cLynxConsole%c Main thread console initialized",
-    "padding:1px 4px;border-radius:3px;font-weight:bold;background:#edfaf6;color:#10ab7d",
-    "",
-  );
+  originalConsole.log("[LynxConsole] Main thread console initialized");
 };
 
 export default _setupMainThreadConsole;

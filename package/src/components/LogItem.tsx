@@ -1,5 +1,3 @@
-import { stringify as baseStringify } from "javascript-stringify";
-import { MAIN_THREAD_FUNCTION } from "../shared/mainThreadArgs";
 import { useThemeColors } from "../styles/ThemeContext";
 import {
   adaptStyleToTheme,
@@ -8,34 +6,35 @@ import {
 } from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
 import { REPL_ECHO_FORMAT } from "../utils/consoleStyle";
+import { formatTime } from "../utils/formatTime";
+import {
+  formatLeaf,
+  getOpenedLabel,
+  getPreview,
+  isExpandable,
+} from "../utils/inspectValue";
 import {
   getNetworkLogEntry,
   getPerformanceLogEntry,
 } from "../utils/networkLog";
 import { parseConsoleArgs } from "../utils/parseFormat";
 import "./ConsolePanel.css";
-import { Icon } from "../icons/Icon";
+import { Icon, type IconName } from "../icons/Icon";
 import { NetworkLogRow } from "./NetworkLogRow";
 import { PerformanceListItem } from "./PerformanceListItem";
+import { ValueText, ValueTree } from "./ValueTree";
 
-// Functions can't cross the thread boundary, so the main thread sends only
-// their name. Render those placeholders as `ƒ name()`.
-const stringify = (value: unknown, space?: number) =>
-  baseStringify(
-    value,
-    (item, _space, next) =>
-      typeof item === "function" &&
-      (item as unknown as Record<symbol, unknown>)[MAIN_THREAD_FUNCTION]
-        ? String(item)
-        : next(item),
-    space,
-    { references: true },
-  );
+// Plain logs carry no mark, so the levels that need attention stand out
+const LEVEL_ICONS: Partial<Record<LogLevel, IconName>> = {
+  info: "info",
+  warn: "warn",
+  error: "error",
+};
 
-export function getLevelColor(colors: ThemeColors, level: LogLevel): string {
+function getLevelColor(colors: ThemeColors, level: LogLevel): string {
   switch (level) {
     case "log":
-      return colors.palette.green600;
+      return colors.fg.neutralSubtle;
     case "info":
       return colors.palette.blue600;
     case "warn":
@@ -132,28 +131,16 @@ export const LogItem = ({
     const key = parentKey;
     const isExpanded = expandedArgs.has(key);
 
-    if (arg === null) {
+    if (arg === null || arg === undefined) {
       return (
         <text
+          className={"cp-argPrimitive t3"}
           style={{
             color: colors.fg.neutralSubtle,
             fontWeight: fontWeight.regular,
           }}
         >
-          null
-        </text>
-      );
-    }
-
-    if (arg === undefined) {
-      return (
-        <text
-          style={{
-            color: colors.fg.neutralSubtle,
-            fontWeight: fontWeight.regular,
-          }}
-        >
-          undefined
+          {String(arg)}
         </text>
       );
     }
@@ -207,68 +194,20 @@ export const LogItem = ({
       );
     }
 
-    if (typeof arg === "object") {
-      let preview = "Object";
-      if (Array.isArray(arg)) {
-        preview = `Array(${arg.length})`;
-      } else if (arg instanceof Map) {
-        preview = `Map(${arg.size})`;
-      } else if (arg instanceof Set) {
-        preview = `Set(${arg.size})`;
-      } else if (arg instanceof Date) {
-        preview = `Date`;
-      } else if (arg instanceof RegExp) {
-        preview = `RegExp`;
-      } else if (arg instanceof Error) {
-        preview = `${arg.constructor.name}`;
-      } else if (arg?.constructor?.name && arg.constructor.name !== "Object") {
-        preview = arg.constructor.name;
-      }
-
-      let jsonString: string;
-      if (arg instanceof Map) {
-        const entries = Array.from(arg.entries()).map(
-          ([k, v]) => `  [${stringify(k)}, ${stringify(v)}]`,
-        );
-        jsonString = `{\n${entries.join(",\n")}\n}`;
-      } else if (arg instanceof Set) {
-        const values = Array.from(arg.values()).map((v) => stringify(v));
-        jsonString = `{\n${values.join(", ")}\n}`;
-      } else {
-        jsonString = stringify(arg, 2) ?? String(arg);
-      }
-
+    if (isExpandable(arg)) {
       return (
-        <view className={"cp-argObject"}>
-          <view className={"cp-argObjectHeader"} bindtap={() => toggleArg(key)}>
-            <Icon
-              name={isExpanded ? "chevronDown" : "chevronRight"}
-              color={colors.fg.neutralSubtle}
-              size={12}
-            />
-            <text
-              className={"cp-argObjectPreview t3"}
-              style={{
-                fontWeight: fontWeight.medium,
-                color: colors.fg.neutral,
-              }}
-            >
-              {preview}
-            </text>
-          </view>
-          {isExpanded && (
-            <view className={"cp-argObjectContent"}>
-              <text
-                className={"cp-argObjectJson t3"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: colors.fg.neutral,
-                }}
-              >
-                {jsonString}
-              </text>
-            </view>
-          )}
+        <view className={"cp-argObjectHeader"} bindtap={() => toggleArg(key)}>
+          <Icon
+            name={isExpanded ? "chevronDown" : "chevronRight"}
+            color={colors.fg.neutralSubtle}
+            size={12}
+          />
+          <ValueText
+            segments={
+              isExpanded ? getOpenedLabel(arg, "default") : getPreview(arg)
+            }
+            singleLine={!isExpanded}
+          />
         </view>
       );
     }
@@ -281,7 +220,7 @@ export const LogItem = ({
           fontWeight: fontWeight.regular,
         }}
       >
-        {String(arg)}
+        {formatLeaf(arg).text}
       </text>
     );
   };
@@ -302,71 +241,98 @@ export const LogItem = ({
     </view>
   );
 
+  // An opened object spans the full width below the line instead of squeezing in next to the text
+  const openedArgs = [
+    ...segments.map((seg, index) => ({
+      key: `${log.id}-seg-${index.toString()}`,
+      value: seg.type === "arg" ? seg.value : undefined,
+    })),
+    ...rest.map((value, index) => ({
+      key: `${log.id}-rest-${index.toString()}`,
+      value,
+    })),
+  ].filter(({ key }) => expandedArgs.has(key));
+  const levelIcon = LEVEL_ICONS[log.level];
+
   return (
     <view
       className={"cp-logItem"}
-      style={{
-        backgroundColor: getLogItemBg(colors, log.level),
-        borderBottomColor: colors.stroke.neutralWeak,
-      }}
+      style={{ backgroundColor: getLogItemBg(colors, log.level) }}
     >
-      <view className={"cp-logItemHeader"}>
-        <text
-          className={"cp-logLevel t2"}
-          style={{
-            fontWeight: fontWeight.bold,
-            color: getLevelColor(colors, log.level),
-          }}
+      <view className={"cp-logItemRow"}>
+        {levelIcon && (
+          <view className={"cp-logLevelIcon"}>
+            <Icon
+              name={levelIcon}
+              color={getLevelColor(colors, log.level)}
+              size={14}
+            />
+          </view>
+        )}
+        <view
+          className={"cp-logArgsContainer"}
+          // Keeps the prompt icon on the first line of long code
+          style={{ flexWrap: isReplEcho ? "nowrap" : "wrap" }}
         >
-          {log.level.toUpperCase()}
-        </text>
+          {segments.map((seg, index) => {
+            const key = `${log.id}-seg-${index.toString()}`;
+            // The `>` of an echoed code line is drawn with the same icon as the input, not as text
+            if (isReplEcho && index === 0) {
+              return (
+                <view key={key} className={"cp-replEchoPrompt"}>
+                  <Icon
+                    name="chevronRight"
+                    color={colors.fg.neutralSubtle}
+                    size={12}
+                  />
+                </view>
+              );
+            }
+            return wrap(
+              key,
+              seg.type === "text" ? (
+                <text
+                  className={"cp-argString t3"}
+                  style={{
+                    ...baseTextStyle,
+                    ...adaptStyleToTheme(seg.style, colors),
+                  }}
+                >
+                  {seg.text}
+                </text>
+              ) : (
+                renderArg(seg.value, key, log.level)
+              ),
+            );
+          })}
+          {rest.map((arg, index) => {
+            const key = `${log.id}-rest-${index.toString()}`;
+            return wrap(key, renderArg(arg, key, log.level));
+          })}
+        </view>
         <text
-          className={"cp-logTime t2"}
+          className={"cp-logTime"}
           style={{
             fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
+            color: colors.fg.placeholder,
           }}
         >
-          {new Date(log.timestamp).toISOString()}
+          {formatTime(log.timestamp)}
         </text>
       </view>
-      <view className={"cp-logArgsContainer"}>
-        {segments.map((seg, index) => {
-          const key = `${log.id}-seg-${index.toString()}`;
-          // The `>` of an echoed code line is drawn with the same icon as the input, not as text
-          if (isReplEcho && index === 0) {
-            return (
-              <view key={key} className={"cp-replEchoPrompt"}>
-                <Icon
-                  name="chevronRight"
-                  color={colors.fg.neutralSubtle}
-                  size={12}
-                />
-              </view>
-            );
-          }
-          return wrap(
-            key,
-            seg.type === "text" ? (
-              <text
-                className={"cp-argString t3"}
-                style={{
-                  ...baseTextStyle,
-                  ...adaptStyleToTheme(seg.style, colors),
-                }}
-              >
-                {seg.text}
-              </text>
-            ) : (
-              renderArg(seg.value, key, log.level)
-            ),
-          );
-        })}
-        {rest.map((arg, index) => {
-          const key = `${log.id}-rest-${index.toString()}`;
-          return wrap(key, renderArg(arg, key, log.level));
-        })}
-      </view>
+      {openedArgs.map(
+        ({ key, value }) =>
+          isExpandable(value) && (
+            <view key={key} className={"cp-logTree"}>
+              <ValueTree
+                value={value}
+                path={key}
+                isExpanded={(path) => expandedArgs.has(path)}
+                toggle={toggleArg}
+              />
+            </view>
+          ),
+      )}
     </view>
   );
 };

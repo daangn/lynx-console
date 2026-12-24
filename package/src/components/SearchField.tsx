@@ -9,6 +9,7 @@ import type { BaseEvent, InputInputEvent, NodesRef } from "@lynx-js/types";
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight, isDarkColors } from "../styles/theme";
+import { getButtonShadow } from "./FloatingToolbar";
 import "./SearchField.css";
 
 const COLLAPSED_WIDTH = 28;
@@ -97,6 +98,7 @@ export const SearchField = ({
         style={{
           width: isOpen ? openWidth : `${COLLAPSED_WIDTH}px`,
           backgroundColor: colors.bg.neutralWeak,
+          boxShadow: getButtonShadow(colors.bg.layerFloating),
         }}
         bindtap={open}
       >

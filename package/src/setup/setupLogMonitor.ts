@@ -2,7 +2,6 @@ import { ensureConsoleStructure } from "../shared/ensureConsoleStructure";
 import { isWebPlatform } from "../shared/isWebPlatform";
 import { MAX_LOG_ENTRIES, normalizeLimit, pushCapped } from "../shared/limits";
 import type { LogEntry, LogLevel, LogMonitorOptions } from "../types";
-import { formatBrandConsoleArgs } from "../utils/consoleStyle";
 
 type LogListener = (entry: LogEntry) => void;
 
@@ -87,7 +86,5 @@ export const initLogMonitor = (options?: LogMonitorOptions) => {
     }).bind(globalThis.console);
   });
 
-  lynxConsole.originalConsole?.log(
-    ...formatBrandConsoleArgs("Log monitoring initialized"),
-  );
+  lynxConsole.originalConsole?.log("[LynxConsole] Log monitoring initialized");
 };

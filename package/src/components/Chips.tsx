@@ -19,7 +19,8 @@ interface ChipsProps {
   onTap: (key: string) => void;
 }
 
-// A row of chips where only the active ones get a background. Used both for toggling several,
+// A row of chips where only the active ones stand out. The others use the panel color instead of
+// being transparent, because the chips float over the list. Used both for toggling several,
 // like the level filter, and for picking one, like the Data tab. Scrolls horizontally when space
 // runs out and fades the clipped edge with fog
 export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
@@ -41,7 +42,9 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
             key={item.key}
             className={"lc-chip"}
             style={{
-              backgroundColor: active ? colors.bg.neutralWeak : "transparent",
+              backgroundColor: active
+                ? colors.bg.neutralWeak
+                : colors.bg.layerFloating,
             }}
             bindtap={() => onTap(item.key)}
           >

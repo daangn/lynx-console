@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "@lynx-js/react";
-import type { NetworkTab } from "../hooks/useNetworkSearch";
+import { DEFAULT_TAB, type NetworkTab } from "../hooks/useNetworkSearch";
 import type { NetworkEntry } from "../types";
 import { formatNetworkResponseBody } from "../utils/formatBody";
 import { textIncludes } from "./HighlightText";
@@ -29,19 +29,20 @@ const firstMatchingTab = (
   query: string,
 ): NetworkTab | null => {
   if (!query.trim()) return null;
-  if (textIncludes(network.url, query)) return "general";
-  if (
-    headersInclude(network.requestHeaders, query) ||
-    textIncludes(network.requestBody, query)
-  ) {
-    return "request";
-  }
   if (
     headersInclude(network.responseHeaders, query) ||
     textIncludes(formatNetworkResponseBody(network), query)
   ) {
     return "response";
   }
+  if (
+    headersInclude(network.requestHeaders, query) ||
+    textIncludes(network.requestBody, query)
+  ) {
+    return "request";
+  }
+  // The URL sits above the tabs and shows in any of them
+  if (textIncludes(network.url, query)) return DEFAULT_TAB;
   return null;
 };
 
@@ -69,7 +70,7 @@ export const NetworkLogRow = ({
       // 검색에 걸린 줄은 펼쳐 두고, 한 번 누르면 도로 접혀요
       expanded={matchedTab ? !expanded : expanded}
       onToggle={onToggle}
-      activeTab={selectedTab ?? matchedTab ?? "general"}
+      activeTab={selectedTab ?? matchedTab ?? DEFAULT_TAB}
       onSelectTab={setSelectedTab}
       searchQuery={searchQuery}
       getActiveOccurrence={noOccurrence}

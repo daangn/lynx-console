@@ -2,7 +2,7 @@ import { useRef, useState } from "@lynx-js/react";
 import type { BaseEvent, InputInputEvent, NodesRef } from "@lynx-js/types";
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight, isDarkColors } from "../styles/theme";
+import { isDarkColors, textStyle } from "../styles/theme";
 import {
   REPL_ECHO_FORMAT,
   REPL_ECHO_PROMPT_STYLE,
@@ -47,7 +47,7 @@ export const ReplInput = () => {
 
   return (
     <view
-      className={"cp-replInputRow"}
+      className={"cp-replInputRow s-row"}
       style={{ backgroundColor: colors.palette.gray100 }}
     >
       <Icon
@@ -57,14 +57,9 @@ export const ReplInput = () => {
       />
       <input
         ref={inputRef}
-        className={
-          isDarkColors(colors)
-            ? "cp-replInput cp-replInput--dark t4"
-            : "cp-replInput t4"
-        }
+        className={`s-grow s-input ${isDarkColors(colors) ? "s-input--dark" : ""} t4`}
         style={{
-          fontWeight: fontWeight.regular,
-          color: colors.fg.neutral,
+          ...textStyle(colors.fg.neutral),
           caretColor: colors.palette.green600,
         }}
         placeholder="Run JavaScript"
@@ -76,7 +71,7 @@ export const ReplInput = () => {
       {/* Show the run button only when there is input */}
       {hasCode && (
         <view
-          className={"cp-replRunButton"}
+          className={"cp-replRunButton s-center"}
           style={{ backgroundColor: colors.bg.layerFloating }}
           bindtap={handleRun}
         >

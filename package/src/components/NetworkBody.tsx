@@ -1,7 +1,7 @@
 import { type RefObject, useMemo, useState } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import { hasUnsafeNumber } from "../utils/formatBody";
 import { isExpandable } from "../utils/inspectValue";
 import { splitAtActiveLine } from "../utils/splitAtActiveLine";
@@ -85,10 +85,7 @@ export const NetworkBody = ({
               activeOccurrence={part.occurrence}
               textRef={part.key === "line" ? activeRef : undefined}
               className={"np-bodyText t3"}
-              style={{
-                fontWeight: fontWeight.regular,
-                color: colors.fg.neutral,
-              }}
+              style={textStyle(colors.fg.neutral)}
             />
           ),
       )}
@@ -96,10 +93,7 @@ export const NetworkBody = ({
         <view className={"np-showMore"} bindtap={() => setShowAll(true)}>
           <text
             className={"t3"}
-            style={{
-              fontWeight: fontWeight.medium,
-              color: colors.fg.neutralMuted,
-            }}
+            style={textStyle(colors.fg.neutralMuted, fontWeight.medium)}
           >
             Show more
           </text>

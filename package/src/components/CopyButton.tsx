@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "@lynx-js/react";
 import { useCopy } from "../hooks/CopyContext";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import "./NetworkPanel.css";
 
 const CONFIRM_MS = 2000;
@@ -29,7 +29,7 @@ export const CopyButton = ({ label, getText }: CopyButtonProps) => {
 
   return (
     <view
-      className={"np-logButton"}
+      className={"np-logButton s-row"}
       style={{ backgroundColor: colors.bg.neutralWeak }}
       catchtap={() => {
         try {
@@ -45,10 +45,10 @@ export const CopyButton = ({ label, getText }: CopyButtonProps) => {
     >
       <text
         className={"t1"}
-        style={{
-          color: copied ? colors.palette.green600 : colors.fg.neutralMuted,
-          fontWeight: fontWeight.medium,
-        }}
+        style={textStyle(
+          copied ? colors.palette.green600 : colors.fg.neutralMuted,
+          fontWeight.medium,
+        )}
       >
         {copied ? "Copied" : label}
       </text>

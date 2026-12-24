@@ -3,7 +3,8 @@ import type { NodesRef } from "@lynx-js/types";
 import { useScrollEdges } from "../hooks/useScrollEdges";
 import { Icon, type IconName } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
+import { Fog } from "./Fog";
 import "./SegmentedControl.css";
 
 export interface SegmentItem {
@@ -96,7 +97,7 @@ export const SegmentedControl = ({
 
   const row = (
     <view
-      className={`sc-row ${scrollable ? "sc-row-scroll" : "sc-row-fill"}`}
+      className={`sc-row ${scrollable ? "sc-row-scroll" : "s-grow"}`}
       bindlayoutchange={(e) => setContentWidth(e.detail.width)}
     >
       {measured && (
@@ -114,7 +115,7 @@ export const SegmentedControl = ({
         return (
           <view
             key={item.key}
-            className={`sc-segment ${scrollable ? "sc-segment-hug" : "sc-segment-fill"}`}
+            className={`sc-segment s-row ${scrollable ? "sc-segment-hug" : "s-grow"}`}
             bindtap={() => onSelect(item.key)}
             bindlayoutchange={(e) => setWidth(item.key, e.detail.width)}
           >
@@ -131,10 +132,7 @@ export const SegmentedControl = ({
               {item.label}
               {isActive && item.count !== undefined && (
                 <text
-                  style={{
-                    fontWeight: fontWeight.medium,
-                    color: colors.fg.neutralSubtle,
-                  }}
+                  style={textStyle(colors.fg.neutralSubtle, fontWeight.medium)}
                 >
                   {` (${item.count})`}
                 </text>
@@ -149,7 +147,7 @@ export const SegmentedControl = ({
   return (
     <view className={"sc-root"}>
       <view
-        className={"sc-track"}
+        className={"sc-track s-grow"}
         // scroll-view fires no layoutchange on Lynx web, so measure the track, which has the same width
         bindlayoutchange={(e) => setViewportWidth(e.detail.width)}
         style={{ backgroundColor: colors.bg.neutralWeak }}
@@ -157,7 +155,7 @@ export const SegmentedControl = ({
         {scrollable ? (
           <scroll-view
             ref={scrollRef}
-            className={"sc-scroll"}
+            className={"sc-scroll s-grow"}
             scroll-orientation="horizontal"
             scroll-bar-enable={false}
             bindscroll={(e) => onScroll(e.detail.scrollLeft)}
@@ -167,24 +165,8 @@ export const SegmentedControl = ({
         ) : (
           row
         )}
-        {fogStart && (
-          <view
-            className={"sc-fog sc-fog-start"}
-            user-interaction-enabled={false}
-            style={{
-              backgroundImage: `linear-gradient(to right, ${fogColor}, ${fogColor}00)`,
-            }}
-          />
-        )}
-        {fogEnd && (
-          <view
-            className={"sc-fog sc-fog-end"}
-            user-interaction-enabled={false}
-            style={{
-              backgroundImage: `linear-gradient(to left, ${fogColor}, ${fogColor}00)`,
-            }}
-          />
-        )}
+        {fogStart && <Fog side="left" color={fogColor} width={32} />}
+        {fogEnd && <Fog side="right" color={fogColor} width={32} />}
       </view>
     </view>
   );

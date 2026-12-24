@@ -37,7 +37,11 @@ export const FloatingToolbar = ({
       bindlayoutchange={(e) => onWidthChange?.(e.detail.width)}
     />
     <view
-      className={fullWidth ? "cp-toolbar cp-toolbar--fullWidth" : "cp-toolbar"}
+      className={
+        fullWidth
+          ? "cp-toolbar s-row cp-toolbar--fullWidth"
+          : "cp-toolbar s-row"
+      }
     >
       {children}
     </view>

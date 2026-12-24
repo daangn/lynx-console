@@ -1,14 +1,9 @@
 .np-container {
   position: relative;
-  display: flex;
-  flex-direction: column;
   flex: 1;
 }
 
 .np-matchNav {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 4px;
 }
 
@@ -22,37 +17,13 @@
   border-radius: 4px;
 }
 
-.np-count {
-  margin-right: 8px;
-}
-
 /* The search button's shadow would fade the edge of this one */
 .np-chartButton {
   z-index: 1;
   margin-right: 8px;
 }
 
-.np-clearButton {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-}
-
-.np-placeholder {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-}
-
 .np-itemRow {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 6px;
   padding: 7px 8px;
   border-radius: 8px;
@@ -73,17 +44,6 @@
 .np-path {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.np-duration {
-  flex-shrink: 0;
-}
-
-.np-time {
-  flex-shrink: 0;
 }
 
 .np-detailsContainer {
@@ -108,24 +68,15 @@
 }
 
 .np-tabContent {
-  display: flex;
-  flex-direction: column;
   gap: 16px;
   /* The section title adds 3px of its own, so the tabs sit evenly between the URL and the title */
   padding-top: 9px;
 }
 
 .np-detailSectionHeader {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 4px;
   min-height: 24px;
   margin-bottom: 4px;
-}
-
-.np-detailSectionTitle {
-  flex: 1;
 }
 
 .np-dataBox {
@@ -134,8 +85,6 @@
 }
 
 .np-table {
-  display: flex;
-  flex-direction: column;
   gap: 6px;
 }
 
@@ -177,24 +126,14 @@
 }
 
 .np-logButton {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 4px;
   padding: 4px 8px;
   border-radius: 999px;
 }
 
 .np-tabsActions {
-  display: flex;
-  flex-direction: row;
   flex: 1;
-  align-items: center;
   justify-content: flex-end;
-}
-
-.np-chart {
-  flex: 1;
 }
 
 /* Same side padding as an opened Perf entry */

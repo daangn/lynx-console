@@ -38,3 +38,41 @@
   font-size: 1.625rem;
   line-height: 2.1875rem;
 }
+
+/* "s-" is short for shared: classes any component can use.
+   Combine them with a class of the component, which must not set the same properties */
+.s-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.s-col {
+  display: flex;
+  flex-direction: column;
+}
+.s-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.s-grow {
+  flex: 1;
+}
+.s-fixed {
+  flex-shrink: 0;
+}
+.s-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Without an explicit color the placeholder uses the platform default, which is nearly invisible in dark theme.
+   The values match fg.placeholder in theme.ts */
+.s-input::placeholder {
+  color: #b0b3ba;
+}
+
+.s-input--dark::placeholder {
+  color: #868b94;
+}

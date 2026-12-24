@@ -1,5 +1,5 @@
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import { formatTick, getTicks } from "../utils/performanceDetails";
 import "./TimelineChart.css";
 
@@ -48,39 +48,32 @@ export const TimelineChart = ({
       {legend.length > 1 && (
         <view className={"tc-legend"}>
           {legend.map(({ label, color }) => (
-            <view key={label} className={"tc-legendItem"}>
+            <view key={label} className={"tc-legendItem s-row"}>
               <view
                 className={"tc-legendDot"}
                 style={{ backgroundColor: color }}
               />
-              <text
-                className={"t1"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: colors.fg.neutralSubtle,
-                }}
-              >
+              <text className={"t1"} style={textStyle(colors.fg.neutralSubtle)}>
                 {label}
               </text>
             </view>
           ))}
         </view>
       )}
-      <view className={half ? `tc-chart tc-chart--${half}` : "tc-chart"}>
+      <view
+        className={half ? `tc-chart s-col tc-chart--${half}` : "tc-chart s-col"}
+      >
         <view className={"tc-grid"}>
           {getTicks(total).map((tick) => (
             <view
               key={tick.toString()}
-              className={"tc-tick"}
+              className={"tc-tick s-col"}
               style={{ left: percent(tick) }}
             >
               {half !== "bottom" && (
                 <text
                   className={"tc-tickLabel t1"}
-                  style={{
-                    fontWeight: fontWeight.regular,
-                    color: colors.fg.placeholder,
-                  }}
+                  style={textStyle(colors.fg.placeholder)}
                 >
                   {formatTick(tick)}
                 </text>
@@ -95,7 +88,9 @@ export const TimelineChart = ({
         {rows.map((row) => (
           <view
             key={row.key}
-            className={row.onTap ? "tc-row tc-row--tappable" : "tc-row"}
+            className={
+              row.onTap ? "tc-row s-row tc-row--tappable" : "tc-row s-row"
+            }
             style={{
               // Translucent, so the grid lines stay visible
               backgroundColor: row.selected
@@ -105,12 +100,9 @@ export const TimelineChart = ({
             bindtap={row.onTap}
           >
             <text
-              className={"tc-label t1"}
+              className={"tc-label s-ellipsis t1"}
               text-maxline="1"
-              style={{
-                fontWeight: fontWeight.regular,
-                color: row.labelColor,
-              }}
+              style={textStyle(row.labelColor)}
             >
               {row.label}
             </text>
@@ -139,10 +131,10 @@ export const TimelineChart = ({
             </view>
             <text
               className={"tc-value t1"}
-              style={{
-                fontWeight: row.bold ? fontWeight.bold : fontWeight.regular,
-                color: row.valueColor,
-              }}
+              style={textStyle(
+                row.valueColor,
+                row.bold ? fontWeight.bold : fontWeight.regular,
+              )}
             >
               {row.value}
             </text>

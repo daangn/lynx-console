@@ -1,12 +1,12 @@
 import { type RefObject, useState } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
+import { ToolbarButton } from "./ToolbarButton";
 import "./NetworkPanel.css";
 import { Icon } from "../icons/Icon";
 import {
   FloatingToolbar,
-  getButtonShadow,
   TOOLBAR_BUTTON_WIDTH,
   TOOLBAR_TRAILING_WIDTH,
 } from "./FloatingToolbar";
@@ -40,30 +40,16 @@ export const NetworkSearchBar = ({
 
   return (
     <FloatingToolbar onWidthChange={setPanelWidth}>
-      <view
-        className={"np-clearButton np-chartButton"}
-        style={{
-          backgroundColor: showChart
-            ? colors.fg.neutral
-            : colors.bg.neutralWeak,
-          // It sits above the search button's shadow, so its own must not reach that button
-          boxShadow: getButtonShadow(colors.bg.layerFloating, 4),
-        }}
-        bindtap={toggleChart}
-      >
-        <Icon
-          name="chart"
-          color={
-            showChart
-              ? colors.bg.layerFloating
-              : // Search results show in the list, so the chart waits until the search ends
-                searchQuery.trim()
-                ? colors.fg.disabled
-                : colors.fg.neutralMuted
-          }
-          size={16}
-        />
-      </view>
+      {/* It sits above the search button's shadow, so its own must not reach that button */}
+      <ToolbarButton
+        icon="chart"
+        onTap={toggleChart}
+        active={showChart}
+        // Search results show in the list, so the chart waits until the search ends
+        disabled={searchQuery.trim().length > 0}
+        className={"np-chartButton"}
+        shadowSpread={4}
+      />
       <SearchField
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -76,13 +62,10 @@ export const NetworkSearchBar = ({
         }
         onConfirm={() => goToMatch(1)}
         trailing={
-          <view className={"np-matchNav"}>
+          <view className={"np-matchNav s-row"}>
             <text
               className={"np-matchCount t2"}
-              style={{
-                fontWeight: fontWeight.medium,
-                color: colors.fg.neutralSubtle,
-              }}
+              style={textStyle(colors.fg.neutralSubtle, fontWeight.medium)}
             >
               {totalMatches > 0 ? `${activeIndex + 1}/${totalMatches}` : "0/0"}
             </text>
@@ -110,16 +93,7 @@ export const NetworkSearchBar = ({
           </view>
         }
       />
-      <view
-        className={"np-clearButton"}
-        style={{
-          backgroundColor: colors.bg.neutralWeak,
-          boxShadow: getButtonShadow(colors.bg.layerFloating),
-        }}
-        bindtap={clearNetworks}
-      >
-        <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
-      </view>
+      <ToolbarButton icon="trash" onTap={clearNetworks} />
     </FloatingToolbar>
   );
 };

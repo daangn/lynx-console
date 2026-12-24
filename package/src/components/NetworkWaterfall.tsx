@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { textStyle } from "../styles/theme";
 import type { NetworkEntry } from "../types";
 import {
   formatDuration,
@@ -15,6 +15,7 @@ import {
   type WaterfallRow,
 } from "../utils/networkWaterfall";
 import { TOOLBAR_SPACE } from "./FloatingToolbar";
+import { DataBox, SectionTitle } from "./Section";
 import { TimelineChart } from "./TimelineChart";
 import "./NetworkPanel.css";
 
@@ -86,11 +87,8 @@ export const NetworkWaterfall = ({
 
   if (rows.length === 0) {
     return (
-      <view className={"np-placeholder"}>
-        <text
-          className={"t4"}
-          style={{ fontWeight: fontWeight.regular, color: colors.fg.disabled }}
-        >
+      <view className={"s-center s-grow"}>
+        <text className={"t4"} style={textStyle(colors.fg.disabled)}>
           Nothing to chart from the first 3 seconds
         </text>
       </view>
@@ -122,31 +120,20 @@ export const NetworkWaterfall = ({
   // The chart is cut below the open row. Nothing is left to cut off after the last one
   const open = rows[openIndex];
   const isCut = open !== undefined && openIndex < rows.length - 1;
-  const boxStyle = { backgroundColor: colors.palette.gray100 };
 
   return (
-    <scroll-view className={"np-chart"} scroll-orientation="vertical">
+    <scroll-view className={"s-grow"} scroll-orientation="vertical">
       <view style={{ paddingTop: `${TOOLBAR_SPACE}px` }}>
         <view className={"np-chartSection"}>
-          <view className={"np-detailSectionHeader"}>
-            <text
-              className={"np-detailSectionTitle t3"}
-              style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
-            >
-              Timeline
-            </text>
-          </view>
-          <view
-            className={isCut ? "np-dataBox np-chartBox--top" : "np-dataBox"}
-            style={boxStyle}
-          >
+          <SectionTitle title="Timeline" />
+          <DataBox className={isCut ? "np-chartBox--top" : ""}>
             <TimelineChart
               total={total}
               legend={legend}
               rows={isCut ? chartRows.slice(0, openIndex + 1) : chartRows}
               half={isCut ? "top" : undefined}
             />
-          </view>
+          </DataBox>
         </view>
         {open && (
           <view className={"np-chartDetail"}>
@@ -160,22 +147,19 @@ export const NetworkWaterfall = ({
         )}
         <view className={"np-chartSection"}>
           {isCut && (
-            <view className={"np-dataBox np-chartBox--bottom"} style={boxStyle}>
+            <DataBox className={"np-chartBox--bottom"}>
               <TimelineChart
                 total={total}
                 legend={[]}
                 rows={chartRows.slice(openIndex + 1)}
                 half="bottom"
               />
-            </view>
+            </DataBox>
           )}
           {laterCount > 0 && (
             <text
               className={"np-chartNote t1"}
-              style={{
-                fontWeight: fontWeight.regular,
-                color: colors.fg.placeholder,
-              }}
+              style={textStyle(colors.fg.placeholder)}
             >
               {laterCount === 1
                 ? "1 later request is in the list"

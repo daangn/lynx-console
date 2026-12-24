@@ -7,9 +7,6 @@
 }
 
 .tc-legendItem {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 4px;
 }
 
@@ -22,8 +19,6 @@
 /* The top padding holds the tick labels */
 .tc-chart {
   position: relative;
-  display: flex;
-  flex-direction: column;
   gap: 4px;
   padding-top: 1.1875rem;
 }
@@ -50,8 +45,6 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   width: 40px;
   margin-left: -20px;
@@ -68,9 +61,6 @@
 }
 
 .tc-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 8px;
 }
 
@@ -85,9 +75,6 @@
 .tc-label {
   flex-shrink: 0;
   width: 114px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tc-track {

@@ -2,7 +2,7 @@ import type { RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { matchNode, type NetworkTab } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import type { NetworkEntry } from "../types";
 import { formatTime } from "../utils/formatTime";
 import {
@@ -51,56 +51,44 @@ export const NetworkListItem = ({
   return (
     <view className={"np-item"}>
       <view
-        className={"np-itemRow"}
+        className={"np-itemRow s-row"}
         style={{ backgroundColor: getItemBg(colors, network) }}
         bindtap={onToggle}
       >
         <text
           className={"np-statusCode t3"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: getStatusCodeColor(colors, network),
-          }}
+          style={textStyle(getStatusCodeColor(colors, network))}
         >
           {getStatusText(network)}
         </text>
         <text
           className={"np-method t3"}
-          style={{
-            fontWeight: fontWeight.bold,
-            color: getMethodColor(colors, network.method),
-          }}
+          style={textStyle(
+            getMethodColor(colors, network.method),
+            fontWeight.bold,
+          )}
         >
           {network.method}
         </text>
         <HighlightText
           text={extractPath(network.url)}
           query={searchQuery}
-          className={"np-path t3"}
+          className={"np-path s-ellipsis t3"}
           singleLine
-          style={{
-            fontWeight: fontWeight.regular,
-            color: getPathColor(colors, network),
-          }}
+          style={textStyle(getPathColor(colors, network))}
         />
         <text
-          className={"np-duration t1"}
-          style={{
-            fontWeight: isSlow(network) ? fontWeight.bold : fontWeight.regular,
-            color: isSlow(network)
+          className={"s-fixed t1"}
+          style={textStyle(
+            isSlow(network)
               ? getPathColor(colors, network)
               : colors.fg.neutralSubtle,
-          }}
+            isSlow(network) ? fontWeight.bold : fontWeight.regular,
+          )}
         >
           {formatDuration(network.duration)}
         </text>
-        <text
-          className={"np-time t1"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.placeholder,
-          }}
-        >
+        <text className={"s-fixed t1"} style={textStyle(colors.fg.placeholder)}>
           {formatTime(network.startTime)}
         </text>
       </view>
@@ -113,10 +101,7 @@ export const NetworkListItem = ({
               query={searchQuery}
               activeOccurrence={getActiveOccurrence(matchNode.url)}
               className={"np-url t3"}
-              style={{
-                fontWeight: fontWeight.regular,
-                color: colors.fg.neutralSubtle,
-              }}
+              style={textStyle(colors.fg.neutralSubtle)}
             />
           </view>
 
@@ -130,7 +115,7 @@ export const NetworkListItem = ({
           </DetailTabs>
 
           {/* Tab Content */}
-          <view className={"np-tabContent"}>
+          <view className={"np-tabContent s-col"}>
             {activeTab === "general" && (
               <NetworkGeneralSection network={network} />
             )}

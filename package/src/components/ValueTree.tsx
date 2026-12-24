@@ -2,7 +2,7 @@ import type { RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight, type ThemeColors } from "../styles/theme";
+import { fontWeight, type ThemeColors, textStyle } from "../styles/theme";
 import {
   formatLeaf,
   getChildCount,
@@ -55,9 +55,11 @@ export const ValueText = ({
   const colors = useThemeColors();
   return (
     <text
-      className={singleLine ? "vt-text vt-text--single t3" : "vt-text t3"}
+      className={
+        singleLine ? "vt-text s-grow vt-text--single t3" : "vt-text s-grow t3"
+      }
       text-maxline={singleLine ? "1" : undefined}
-      style={{ color: colors.fg.neutral, fontWeight: fontWeight.regular }}
+      style={textStyle(colors.fg.neutral)}
     >
       {segments.flatMap((segment, index) =>
         splitHighlight(segment.text, searchQuery).map((part, partIndex) => (
@@ -69,8 +71,7 @@ export const ValueText = ({
               part.match
                 ? {
                     backgroundColor: colors.highlight.matchBg,
-                    color: colors.highlight.matchText,
-                    fontWeight: fontWeight.bold,
+                    ...textStyle(colors.highlight.matchText, fontWeight.bold),
                   }
                 : { color: getToneColor(colors, segment.tone) }
             }
@@ -127,7 +128,7 @@ export const ValueTree = ({
   if (total === 0) {
     return (
       <view className={"vt-row"} style={{ paddingLeft }}>
-        {gutter && <view className={"vt-arrow"} />}
+        {gutter && <view className={"vt-arrow s-center"} />}
         <ValueText segments={[{ text: "Empty", tone: "muted" }]} />
       </view>
     );
@@ -153,13 +154,10 @@ export const ValueTree = ({
           style={{ paddingLeft }}
           bindtap={() => toggle(`${path}#${limit}`)}
         >
-          {gutter && <view className={"vt-arrow"} />}
+          {gutter && <view className={"vt-arrow s-center"} />}
           <text
-            className={"vt-text t3"}
-            style={{
-              color: colors.fg.neutralMuted,
-              fontWeight: fontWeight.medium,
-            }}
+            className={"vt-text s-grow t3"}
+            style={textStyle(colors.fg.neutralMuted, fontWeight.medium)}
           >
             {`Show more (${total - limit})`}
           </text>
@@ -221,7 +219,7 @@ const ValueNode = ({
         }}
       >
         {gutter && (
-          <view className={"vt-arrow"}>
+          <view className={"vt-arrow s-center"}>
             {canToggle && (
               <Icon
                 name={open ? "chevronDown" : "chevronRight"}

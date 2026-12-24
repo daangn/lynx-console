@@ -2,11 +2,12 @@ import { type RefObject, useMemo } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { matchNode } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { textStyle } from "../styles/theme";
 import { formatResponseBody } from "../utils/formatBody";
 import { CopyButton } from "./CopyButton";
 import { NetworkBody } from "./NetworkBody";
 import { NetworkTableRow } from "./NetworkTableRow";
+import { DataBox, SectionTitle } from "./Section";
 import "./NetworkPanel.css";
 
 interface NetworkDetailSectionProps {
@@ -50,21 +51,15 @@ export const NetworkDetailSection = ({
     <>
       {/* Body */}
       <view>
-        <view className={"np-detailSectionHeader"}>
-          <text
-            className={"np-detailSectionTitle t3"}
-            style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
-          >
-            Body
-          </text>
-          {body && <CopyButton label="Copy" getText={() => body} />}
-        </view>
+        <SectionTitle
+          title="Body"
+          action={body && <CopyButton label="Copy" getText={() => body} />}
+        />
         {error && (
           <text
             className={"np-errorText t3"}
             style={{
-              fontWeight: fontWeight.regular,
-              color: colors.palette.red600,
+              ...textStyle(colors.palette.red600),
               backgroundColor: colors.palette.red100,
             }}
           >
@@ -72,25 +67,19 @@ export const NetworkDetailSection = ({
           </text>
         )}
         {body && (
-          <view
-            className={"np-dataBox"}
-            style={{ backgroundColor: colors.palette.gray100 }}
-          >
+          <DataBox>
             <NetworkBody
               body={body}
               searchQuery={highlightQuery}
               activeOccurrence={getActiveOccurrence(matchNode.body(section))}
               activeRef={getNodeRef(matchNode.body(section))}
             />
-          </view>
+          </DataBox>
         )}
         {!error && !body && (
           <text
             className={"np-emptyText t3"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.disabled,
-            }}
+            style={textStyle(colors.fg.disabled)}
           >
             No body
           </text>
@@ -99,19 +88,9 @@ export const NetworkDetailSection = ({
 
       {/* Headers */}
       <view>
-        <view className={"np-detailSectionHeader"}>
-          <text
-            className={"t3"}
-            style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
-          >
-            Headers
-          </text>
-        </view>
+        <SectionTitle title="Headers" />
         {headerEntries.length > 0 ? (
-          <view
-            className={"np-dataBox np-table"}
-            style={{ backgroundColor: colors.palette.gray100 }}
-          >
+          <DataBox className={"np-table s-col"}>
             {headerEntries.map(([key, value]) => (
               <view key={key} ref={rowRef(key)}>
                 <NetworkTableRow
@@ -127,14 +106,11 @@ export const NetworkDetailSection = ({
                 />
               </view>
             ))}
-          </view>
+          </DataBox>
         ) : (
           <text
             className={"np-emptyText t3"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.disabled,
-            }}
+            style={textStyle(colors.fg.disabled)}
           >
             No headers
           </text>

@@ -1,6 +1,4 @@
 .cp-container {
-  display: flex;
-  flex-direction: column;
   height: 100%;
 }
 
@@ -10,16 +8,10 @@
   right: 0;
   bottom: 0;
   left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .cp-logContainer {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
 }
 
 /* Only measures the panel width. No height, so it never blocks taps */
@@ -36,10 +28,7 @@
   position: absolute;
   top: 0;
   right: 0;
-  display: flex;
   flex-shrink: 0;
-  flex-direction: row;
-  align-items: center;
   justify-content: space-between;
   /* 28px button + 3px bottom gap, so a chips-only row gets the same height */
   min-height: 31px;
@@ -51,31 +40,19 @@
   left: 0;
 }
 
-.cp-headerSpacer {
-  flex: 1;
-}
-
 .cp-logCount {
-  display: flex;
   flex-shrink: 0;
-  flex-direction: row;
-  align-items: center;
   margin-right: 4px;
 }
 
-.cp-clearButton {
-  display: flex;
+.cp-toolbarButton {
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: 999px;
 }
 
 .cp-logListWrapper {
-  display: flex;
-  flex-direction: column;
   flex: 1;
   position: relative;
 }
@@ -91,28 +68,21 @@
 }
 
 .cp-jumpToBottom {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px 4px 12px;
   border-radius: 999px;
   box-shadow:
     0 0 1px 0 #00000014,
     0 3px 10px -1px #0000001f;
 }
 
+.cp-jumpToBottom--count {
+  gap: 4px;
+  padding: 4px 10px 4px 12px;
+}
+
 /* 새로 쌓인 로그가 없을 때는 화살표만 담은 동그란 버튼이에요 */
 .cp-jumpToBottom--icon {
   width: 28px;
   height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  box-shadow:
-    0 0 1px 0 #00000014,
-    0 3px 10px -1px #0000001f;
 }
 
 .cp-logList {
@@ -152,18 +122,8 @@
   margin-top: 4px;
 }
 
-.cp-toggleIndicator {
-  margin-left: 4px;
-  align-self: flex-start;
-}
-
-.cp-logMessage {
-  word-break: break-all;
-}
-
 .cp-logArgsContainer {
   display: flex;
-  flex: 1;
   min-width: 0;
   flex-direction: row;
   flex-wrap: wrap;
@@ -173,30 +133,16 @@
 
 /* Same height as the text line (t3, 18px), so the icon is vertically centered with the code */
 .cp-replEchoPrompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 12px;
   height: 1.125rem;
 }
 
-.cp-argObject {
-  display: flex;
-  flex-direction: column;
-}
-
 .cp-argObjectHeader {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 4px;
 }
 
 .cp-replInputRow {
-  display: flex;
-  flex-direction: row;
   flex-shrink: 0;
-  align-items: center;
   gap: 8px;
   min-height: 44px;
   margin: 8px 0 12px 0;
@@ -204,24 +150,7 @@
   border-radius: 999px;
 }
 
-.cp-replInput {
-  flex: 1;
-}
-
-/* Without an explicit color the placeholder uses the platform default, which is nearly invisible in dark theme.
-   The values match fg.placeholder in theme.ts */
-.cp-replInput::placeholder {
-  color: #b0b3ba;
-}
-
-.cp-replInput--dark::placeholder {
-  color: #868b94;
-}
-
 .cp-replRunButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 32px;
   height: 32px;
   border-radius: 999px;

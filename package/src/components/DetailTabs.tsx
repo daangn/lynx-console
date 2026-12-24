@@ -1,6 +1,6 @@
 import type { ReactNode } from "@lynx-js/react";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import "./NetworkPanel.css";
 
 interface DetailTabsProps<T extends string> {
@@ -34,17 +34,17 @@ export function DetailTabs<T extends string>({
           >
             <text
               className={"t2"}
-              style={{
-                fontWeight: fontWeight.medium,
-                color: isActive ? colors.fg.neutral : colors.fg.neutralSubtle,
-              }}
+              style={textStyle(
+                isActive ? colors.fg.neutral : colors.fg.neutralSubtle,
+                fontWeight.medium,
+              )}
             >
               {label}
             </text>
           </view>
         );
       })}
-      {children && <view className={"np-tabsActions"}>{children}</view>}
+      {children && <view className={"np-tabsActions s-row"}>{children}</view>}
     </view>
   );
 }

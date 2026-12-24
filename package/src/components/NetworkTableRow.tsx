@@ -1,5 +1,5 @@
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { textStyle } from "../styles/theme";
 import { HighlightText } from "./HighlightText";
 import "./NetworkPanel.css";
 
@@ -26,17 +26,14 @@ export const NetworkTableRow = ({
         query={searchQuery}
         activeOccurrence={activeNameOccurrence}
         className={"np-tableKey t3"}
-        style={{
-          fontWeight: fontWeight.regular,
-          color: colors.fg.neutralSubtle,
-        }}
+        style={textStyle(colors.fg.neutralSubtle)}
       />
       <HighlightText
         text={value}
         query={searchQuery}
         activeOccurrence={activeValueOccurrence}
         className={"np-tableValue t3"}
-        style={{ fontWeight: fontWeight.regular, color: colors.fg.neutral }}
+        style={textStyle(colors.fg.neutral)}
       />
     </view>
   );

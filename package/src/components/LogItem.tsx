@@ -5,6 +5,7 @@ import {
   adaptStyleToTheme,
   fontWeight,
   type ThemeColors,
+  textStyle,
 } from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
 import { REPL_ECHO_FORMAT } from "../utils/consoleStyle";
@@ -155,13 +156,7 @@ export const LogItem = memo(function LogItem({
 
     if (arg === null || arg === undefined) {
       return (
-        <text
-          className={"cp-argPrimitive t3"}
-          style={{
-            color: colors.fg.neutralSubtle,
-            fontWeight: fontWeight.regular,
-          }}
-        >
+        <text className={"t3"} style={textStyle(colors.fg.neutralSubtle)}>
           {String(arg)}
         </text>
       );
@@ -174,27 +169,24 @@ export const LogItem = memo(function LogItem({
 
       if (!shouldTruncate) {
         return (
-          <text
-            className={"cp-argString t3"}
-            style={{ color: strColor, fontWeight: fontWeight.regular }}
-          >
+          <text className={"t3"} style={textStyle(strColor)}>
             {arg}
           </text>
         );
       }
 
       return (
-        <view className={"cp-argObject"}>
-          <view className={"cp-argObjectHeader"} bindtap={() => toggleArg(key)}>
+        <view className={"s-col"}>
+          <view
+            className={"cp-argObjectHeader s-row"}
+            bindtap={() => toggleArg(key)}
+          >
             <Icon
               name={isExpanded ? "chevronDown" : "chevronRight"}
               color={colors.fg.neutralSubtle}
               size={12}
             />
-            <text
-              className={"cp-argString t3"}
-              style={{ color: strColor, fontWeight: fontWeight.regular }}
-            >
+            <text className={"t3"} style={textStyle(strColor)}>
               {isExpanded ? arg : `${arg.slice(0, MAX_LENGTH)}...`}
             </text>
           </view>
@@ -205,11 +197,8 @@ export const LogItem = memo(function LogItem({
     if (typeof arg === "number" || typeof arg === "boolean") {
       return (
         <text
-          className={"cp-argPrimitive t3"}
-          style={{
-            color: getPrimitiveColor(colors, level),
-            fontWeight: fontWeight.regular,
-          }}
+          className={"t3"}
+          style={textStyle(getPrimitiveColor(colors, level))}
         >
           {String(arg)}
         </text>
@@ -218,7 +207,10 @@ export const LogItem = memo(function LogItem({
 
     if (isExpandable(arg)) {
       return (
-        <view className={"cp-argObjectHeader"} bindtap={() => toggleArg(key)}>
+        <view
+          className={"cp-argObjectHeader s-row"}
+          bindtap={() => toggleArg(key)}
+        >
           <Icon
             name={isExpanded ? "chevronDown" : "chevronRight"}
             color={colors.fg.neutralSubtle}
@@ -237,11 +229,8 @@ export const LogItem = memo(function LogItem({
 
     return (
       <text
-        className={"cp-argPrimitive t3"}
-        style={{
-          color: getPrimitiveColor(colors, level),
-          fontWeight: fontWeight.regular,
-        }}
+        className={"t3"}
+        style={textStyle(getPrimitiveColor(colors, level))}
       >
         {formatLeaf(arg).text}
       </text>
@@ -250,10 +239,7 @@ export const LogItem = memo(function LogItem({
 
   const { segments, rest } = parseConsoleArgs(log.args);
   const isReplEcho = log.args[0] === REPL_ECHO_FORMAT;
-  const baseTextStyle = {
-    color: getStringColor(colors, log.level),
-    fontWeight: fontWeight.regular,
-  };
+  const baseTextStyle = textStyle(getStringColor(colors, log.level));
   const wrap = (key: string, content: React.ReactNode) => (
     <view
       key={key}
@@ -293,7 +279,7 @@ export const LogItem = memo(function LogItem({
           </view>
         )}
         <view
-          className={"cp-logArgsContainer"}
+          className={"cp-logArgsContainer s-grow"}
           // Keeps the prompt icon on the first line of long code
           style={{ flexWrap: isReplEcho ? "nowrap" : "wrap" }}
         >
@@ -302,7 +288,7 @@ export const LogItem = memo(function LogItem({
             // The `>` of an echoed code line is drawn with the same icon as the input, not as text
             if (isReplEcho && index === 0) {
               return (
-                <view key={key} className={"cp-replEchoPrompt"}>
+                <view key={key} className={"cp-replEchoPrompt s-center"}>
                   <Icon
                     name="chevronRight"
                     color={colors.fg.neutralSubtle}
@@ -315,7 +301,7 @@ export const LogItem = memo(function LogItem({
               key,
               seg.type === "text" ? (
                 <text
-                  className={"cp-argString t3"}
+                  className={"t3"}
                   style={{
                     ...baseTextStyle,
                     ...adaptStyleToTheme(seg.style, colors),
@@ -333,13 +319,7 @@ export const LogItem = memo(function LogItem({
             return wrap(key, renderArg(arg, key, log.level));
           })}
         </view>
-        <text
-          className={"cp-logTime"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.placeholder,
-          }}
-        >
+        <text className={"cp-logTime"} style={textStyle(colors.fg.placeholder)}>
           {formatTime(log.timestamp)}
         </text>
       </view>

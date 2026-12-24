@@ -1,7 +1,7 @@
-import { type ReactNode, useState } from "@lynx-js/react";
+import { useState } from "@lynx-js/react";
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight, type ThemeColors } from "../styles/theme";
+import { type ThemeColors, textStyle } from "../styles/theme";
 import type { PerformanceEntryData } from "../types";
 import { formatTime } from "../utils/formatTime";
 import { isExpandable } from "../utils/inspectValue";
@@ -21,6 +21,7 @@ import {
 import { CopyButton } from "./CopyButton";
 import { DetailTabs } from "./DetailTabs";
 import { NetworkTableRow } from "./NetworkTableRow";
+import { Section } from "./Section";
 import { TimelineChart } from "./TimelineChart";
 import { ValueTree } from "./ValueTree";
 import "./NetworkPanel.css";
@@ -51,69 +52,34 @@ const getSourceColor = (
   }
 };
 
-interface SectionProps {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}
-
-const Section = ({ title, action, children }: SectionProps) => {
-  const colors = useThemeColors();
-  return (
-    <view>
-      <view className={"np-detailSectionHeader"}>
-        <text
-          className={"np-detailSectionTitle t3"}
-          style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
-        >
-          {title}
-        </text>
-        {action}
-      </view>
-      <view
-        className={"np-dataBox"}
-        style={{ backgroundColor: colors.palette.gray100 }}
-      >
-        {children}
-      </view>
-    </view>
-  );
-};
-
 const Metrics = ({ metrics }: { metrics: EntryMetric[] }) => {
   const colors = useThemeColors();
   return (
-    <view className={"np-table"}>
+    <>
       {metrics.map(({ key, label, duration, from }) => (
-        <view key={key} className={"pp-metric"}>
+        <view key={key} className={"s-row"}>
           <text
             className={"np-tableKey t3"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.neutralSubtle,
-            }}
+            style={textStyle(colors.fg.neutralSubtle)}
           >
             {label}
           </text>
           <text
             className={"pp-metricValue t3"}
-            style={{ fontWeight: fontWeight.regular, color: colors.fg.neutral }}
+            style={textStyle(colors.fg.neutral)}
           >
             {formatMs(duration)}
           </text>
           <text
-            className={"pp-metricFrom t1"}
+            className={"pp-metricFrom s-ellipsis t1"}
             text-maxline="1"
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.placeholder,
-            }}
+            style={textStyle(colors.fg.placeholder)}
           >
             {from ? `from ${from}` : ""}
           </text>
         </view>
       ))}
-    </view>
+    </>
   );
 };
 
@@ -171,7 +137,7 @@ export const PerformanceListItem = ({
   return (
     <view>
       <view
-        className={"pp-row"}
+        className={"np-itemRow s-row"}
         style={{ backgroundColor: failed ? colors.palette.red100 : undefined }}
         bindtap={() => toggle(path)}
       >
@@ -183,30 +149,23 @@ export const PerformanceListItem = ({
           />
         )}
         <text
-          className={"pp-title t3"}
+          className={"np-path s-ellipsis t3"}
           text-maxline="1"
-          style={{ fontWeight: fontWeight.regular, color: colors.fg.neutral }}
+          style={textStyle(colors.fg.neutral)}
         >
           {perf.name}
         </text>
         {summary && (
           <text
-            className={"pp-summary t1"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: failed ? colors.palette.red600 : colors.fg.neutralSubtle,
-            }}
+            className={"s-fixed t1"}
+            style={textStyle(
+              failed ? colors.palette.red600 : colors.fg.neutralSubtle,
+            )}
           >
             {summary}
           </text>
         )}
-        <text
-          className={"pp-time t1"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.placeholder,
-          }}
-        >
+        <text className={"s-fixed t1"} style={textStyle(colors.fg.placeholder)}>
           {formatTime(perf.timestamp)}
         </text>
       </view>
@@ -252,20 +211,17 @@ const PerformanceDetails = ({
       {subject && (
         <text
           className={"np-url t3"}
-          style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
-          }}
+          style={textStyle(colors.fg.neutralSubtle)}
         >
           {subject}
         </text>
       )}
       <DetailTabs tabs={tabs} activeTab={activeTab} onSelectTab={setSelected} />
-      <view className={"np-tabContent"}>
+      <view className={"np-tabContent s-col"}>
         {activeTab === "timeline" && (
           <>
             {metrics.length > 0 && (
-              <Section title="Metrics">
+              <Section title="Metrics" className={"np-table s-col"}>
                 <Metrics metrics={metrics} />
               </Section>
             )}
@@ -277,16 +233,14 @@ const PerformanceDetails = ({
           </>
         )}
         {activeTab === "details" && (
-          <Section title="Details">
-            <view className={"np-table"}>
-              {details.map(([name, value], index) => (
-                <NetworkTableRow
-                  key={`${index.toString()}-${name}`}
-                  name={name}
-                  value={value}
-                />
-              ))}
-            </view>
+          <Section title="Details" className={"np-table s-col"}>
+            {details.map(([name, value], index) => (
+              <NetworkTableRow
+                key={`${index.toString()}-${name}`}
+                name={name}
+                value={value}
+              />
+            ))}
           </Section>
         )}
         {activeTab === "raw" && isExpandable(rawEntry) && (

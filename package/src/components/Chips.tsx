@@ -1,7 +1,8 @@
 import { useState } from "@lynx-js/react";
 import { useScrollEdges } from "../hooks/useScrollEdges";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
+import { Fog } from "./Fog";
 import "./Chips.css";
 
 const FOG_THRESHOLD = 1;
@@ -32,7 +33,7 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
 
   const row = (
     <view
-      className={"lc-row"}
+      className={"lc-row s-row"}
       bindlayoutchange={(e) => setContentWidth(e.detail.width)}
     >
       {items.map((item) => {
@@ -40,7 +41,7 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
         return (
           <view
             key={item.key}
-            className={"lc-chip"}
+            className={"lc-chip s-row"}
             style={{
               backgroundColor: active
                 ? colors.bg.neutralWeak
@@ -50,22 +51,19 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
           >
             <text
               className={"t2"}
-              style={{
-                fontWeight: fontWeight.medium,
-                color: active ? colors.fg.neutralMuted : colors.fg.placeholder,
-              }}
+              style={textStyle(
+                active ? colors.fg.neutralMuted : colors.fg.placeholder,
+                fontWeight.medium,
+              )}
             >
               {item.label}
             </text>
             {item.count !== undefined && (
               <text
                 className={"t2"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: active
-                    ? colors.fg.neutralSubtle
-                    : colors.fg.placeholder,
-                }}
+                style={textStyle(
+                  active ? colors.fg.neutralSubtle : colors.fg.placeholder,
+                )}
               >
                 {String(item.count)}
               </text>
@@ -100,24 +98,8 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
       >
         {row}
       </scroll-view>
-      {fogStart && (
-        <view
-          className={"lc-fog lc-fog-start"}
-          user-interaction-enabled={false}
-          style={{
-            backgroundImage: `linear-gradient(to right, ${fogColor}, ${fogColor}00)`,
-          }}
-        />
-      )}
-      {fogEnd && (
-        <view
-          className={"lc-fog lc-fog-end"}
-          user-interaction-enabled={false}
-          style={{
-            backgroundImage: `linear-gradient(to left, ${fogColor}, ${fogColor}00)`,
-          }}
-        />
-      )}
+      {fogStart && <Fog side="left" color={fogColor} width={24} />}
+      {fogEnd && <Fog side="right" color={fogColor} width={24} />}
     </view>
   );
 };

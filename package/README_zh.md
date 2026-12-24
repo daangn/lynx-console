@@ -10,7 +10,7 @@
 
 在浏览器里打开 **[lynx-console.pages.dev](https://lynx-console.pages.dev/zh/)** 就能试用 — 首页内嵌了跑在 Lynx Web Platform 上的示例应用。
 
-https://github.com/user-attachments/assets/dcd874bf-ff2e-4a98-ae03-d83de5fae31c
+https://github.com/user-attachments/assets/13e82bd4-83d7-4e52-ba72-a72b59a8cb29
 
 <img width="492" height="492" alt="lynxconsoleqrcodefullscreen" src="https://github.com/user-attachments/assets/ca735109-c531-44ce-bf81-3a61a61ac2e4" />
 

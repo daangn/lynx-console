@@ -159,6 +159,19 @@ Android 返回键也能关闭它。overlay 会覆盖整个屏幕，因此底部�
 
 `<overlay>` 不是 Lynx Engine 的内置元素，需要宿主应用注册后才能使用，请只在已注册的环境中开启。
 
+## 接入复制按钮
+
+Lynx 没有剪贴板 API，控制台无法自己复制。传入 `onCopy` 后，Network 条目会出现复制按钮，并把对应的文本交给你。
+用应用自己的原生模块写入剪贴板即可。
+
+```tsx
+// MyClipboardModule 只是示例名称，指应用自己实现的原生模块。lynx-console 不提供这样的模块
+<LynxConsole onCopy={(text) => NativeModules.MyClipboardModule.setString(text)} />
+```
+
+- `cURL` — 把请求生成为 `curl` 命令，包含方法、URL、请求头和正文。
+- `Copy` — 原样给出请求或响应正文。
+
 ## 替换悬浮按钮
 
 ### 1. 使用自己的按钮

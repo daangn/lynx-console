@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
   overflow: visible;
 }
 
@@ -17,17 +16,29 @@
   z-index: 9996;
 }
 
-.fb-button {
+/* Capsule that groups the label and the reload button into one shape */
+.fb-capsule {
   position: relative;
   overflow: hidden;
-  padding: 4px 8px;
-  border-radius: 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.fb-button {
+  padding: 5px 10px 5px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.fb-divider {
+  width: 1px;
+  height: 16px;
 }
 
 .fb-shineOverlay {
@@ -49,19 +60,9 @@
 }
 
 .fb-reloadButton {
-  overflow: visible;
-  width: 32px;
+  width: 36px;
   height: 32px;
-  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.fb-reloadIcon {
-  font-size: 20px;
-  line-height: 32px;
-  margin-bottom: 5px;
-  text-align: center;
 }

@@ -10,7 +10,7 @@ An in-app developer console that can be embedded in Lynx apps. View console logs
 
 Try it in your browser at **[lynx-console.pages.dev](https://lynx-console.pages.dev)** — the home page embeds the example app running on the Lynx Web Platform.
 
-https://github.com/user-attachments/assets/dcd874bf-ff2e-4a98-ae03-d83de5fae31c
+https://github.com/user-attachments/assets/13e82bd4-83d7-4e52-ba72-a72b59a8cb29
 
 <img width="492" height="492" alt="lynxconsoleqrcodefullscreen" src="https://github.com/user-attachments/assets/ca735109-c531-44ce-bf81-3a61a61ac2e4" />
 
@@ -149,10 +149,11 @@ function App() {
 
 ### Filtering with tabs
 
-Only one tab at the top of the console is active at a time. Tapping another tab switches to it, and with nothing active everything shows.
-Turning on `Log` reveals the level dropdown (`Filter ▼`); with `Network` active the body switches to the network-only view with match navigation.
-The search box looks at the printed text as well as the URL, headers and body of each network request, and a matched network row is expanded on the section that matched.
-While you scroll up to read, the list stops following new logs and counts what piled up as `N new ↓`.
+Only one tab at the top of the console is selected at a time. `All` shows everything, and tapping another tab switches to it. The selected tab shows how many entries it holds, like `Log (12)`.
+With `Log` selected, level chips (`LOG` `INFO` `WARN` `ERROR`) appear; with `Network` selected the body switches to the network-only view with match navigation.
+Tap the magnifier to open the search field. It looks at the printed text as well as the URL, headers and body of each network request, and a matched network row is expanded on the section that matched.
+While you scroll up to read, the list stops following new logs and shows an arrow button with the number of logs that piled up (`3 new`).
+Code you run from the input at the bottom is logged before its result.
 
 ### Filtering console logs into a tab
 

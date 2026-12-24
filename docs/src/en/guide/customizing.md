@@ -7,25 +7,29 @@ description: Custom tabs, opening the console from code, and button placement.
 
 ## Filtering with tabs
 
-Only one tab at the top of the console is active at a time. The active tab is underlined.
+Only one tab at the top of the console is selected at a time. The selected tab is highlighted and shows how many
+entries it holds, like `Log (12)`.
 
-- With nothing active, everything shows.
+- `All` shows everything. It is selected when the console first opens.
 - Tap another tab to switch to it right away.
-- Tap the active tab again to turn it off and see everything.
-- Turning on `Log` reveals the level dropdown (`Filter ▼`) on the left.
-- With `Network` active, the body switches to the network-only view with match navigation (`▲` `▼`).
+- With `Log` selected, level chips (`LOG` `INFO` `WARN` `ERROR`) appear on the left. Tap a chip to hide or show that level.
+- With `Network` selected, the body switches to the network-only view with match navigation.
+- When the tabs don't fit, the tab bar scrolls sideways.
 
-The search box looks at the printed text as well as the URL, headers and body of each network request. A matched
-network row is expanded on the section that matched, with the hit highlighted. The query is shared with the
-network-only view, so it survives switching tabs.
+Tap the magnifier to open the search field. It looks at the printed text as well as the URL, headers and body of each
+network request. A matched network row is expanded on the section that matched, with the hit highlighted. While you
+search, the field shows how many entries matched, like `3 / 42`. The query is shared with the network-only view, so it
+survives switching tabs.
 
-While you scroll up to read, the list stops following new logs. It counts what piled up as `N new ↓`; tap it to
-jump back to the bottom.
+While you scroll up to read, the list stops following new logs. An arrow button appears with the number of logs that
+piled up (`3 new`); tap it to jump back to the bottom.
+
+Code you run from the input at the bottom is logged before its result, so you can tell which code each result came from.
 
 ## Adding your own tab
 
 You can put any debugging information you need into a console tab. A tab with `renderContent`
-sits after a divider, and tapping it replaces the whole body with that content.
+comes after the filter tabs, and tapping it replaces the whole body with that content.
 
 ```tsx
 import LynxConsole, { type CustomTab } from 'lynx-console';

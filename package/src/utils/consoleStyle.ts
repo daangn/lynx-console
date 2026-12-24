@@ -74,3 +74,8 @@ export const formatBrandConsoleArgs = (message: string): ConsoleArgs => [
   BRAND_CHIP,
   RESET,
 ];
+
+// Format used when the REPL logs the code it ran.
+// The console panel recognizes it and draws an icon in place of the `>` character
+export const REPL_ECHO_FORMAT = "%c>%c %s";
+export const REPL_ECHO_PROMPT_STYLE = "color:#868b94;font-weight:bold";

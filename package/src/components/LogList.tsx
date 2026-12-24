@@ -8,6 +8,7 @@ import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { LogEntry } from "../types";
 import "./ConsolePanel.css";
+import { Icon } from "../icons/Icon";
 import { LogItem } from "./LogItem";
 
 // 이 픽셀 안쪽이면 "맨 아래" 로 봐요
@@ -40,6 +41,9 @@ export const LogList = ({
   const pinnedRef = useRef(true);
   const draggingRef = useRef(false);
   const atBottomRef = useRef(true);
+  const listHeightRef = useRef(0);
+  // Show the jump-to-bottom button only when actually away from the bottom
+  const [away, setAway] = useState(false);
 
   const lastId = logs[logs.length - 1]?.id;
 
@@ -64,11 +68,24 @@ export const LogList = ({
   };
 
   const handleScroll = (e: ListScrollEvent) => {
-    const { deltaY, scrollTop, scrollHeight, listHeight } = e.detail;
+    const { deltaY, scrollTop, scrollHeight } = e.detail;
+    // Lynx web does not report listHeight, so fall back to the measured height
+    const listHeight =
+      e.detail.listHeight > 0 ? e.detail.listHeight : listHeightRef.current;
     const hasDimensions = listHeight > 0;
     atBottomRef.current = hasDimensions
       ? scrollHeight - listHeight - scrollTop <= BOTTOM_THRESHOLD
       : false;
+
+    // Content shorter than the viewport has nowhere to scroll. Stop here so the scroll
+    // events fired during the first layout do not turn following off
+    if (hasDimensions && scrollHeight - listHeight <= BOTTOM_THRESHOLD) {
+      setAway(false);
+      if (!draggingRef.current) updatePinned(true);
+      return;
+    }
+    if (hasDimensions) setAway(!atBottomRef.current);
+    else if (deltaY < 0) setAway(true);
 
     // 위로 이동하면 바닥 근처여도 바로 잠가요. 시간에 따른 무시 구간은 없어요.
     if (deltaY < 0) {
@@ -90,6 +107,23 @@ export const LogList = ({
       if (atBottomRef.current) updatePinned(true);
     }
   };
+
+  // When search or a filter shrinks the list no scroll event fires, so the button could linger. Follow the new list from the bottom again.
+  // If old logs were only trimmed from the front, keep the reading position
+  const prevLogsRef = useRef(logs);
+  useEffect(() => {
+    const prev = prevLogsRef.current;
+    prevLogsRef.current = logs;
+    if (logs.length >= prev.length) return;
+    const first = logs[0];
+    const trimmedFromFront =
+      first !== undefined && prev[prev.length - logs.length]?.id === first.id;
+    if (trimmedFromFront) return;
+    draggingRef.current = false;
+    atBottomRef.current = true;
+    setAway(false);
+    updatePinned(true);
+  }, [logs]);
 
   // pinnedRef는 렌더 직후 드래그가 시작돼도 이 effect의 자동 이동을 막아요.
   useEffect(() => {
@@ -119,7 +153,17 @@ export const LogList = ({
   };
 
   return (
-    <view className={"cp-logListWrapper"}>
+    <view
+      className={"cp-logListWrapper"}
+      bindlayoutchange={(e) => {
+        const changed = listHeightRef.current !== e.detail.height;
+        listHeightRef.current = e.detail.height;
+        // The keyboard changes the list height and pulls it off the bottom. Re-pin if we were following
+        if (changed && pinnedRef.current && !draggingRef.current) {
+          scrollToBottom();
+        }
+      }}
+    >
       <list
         ref={listRef}
         scroll-orientation="vertical"
@@ -131,65 +175,64 @@ export const LogList = ({
         bindscrollstatechange={handleScrollStateChange}
         bindscrolltolower={() => {
           atBottomRef.current = true;
+          setAway(false);
           if (!draggingRef.current) updatePinned(true);
         }}
       >
-        {logs.length === 0 ? (
-          <list-item item-key="empty-state">
-            <view className={"cp-placeholder"}>
-              <text
-                className={"cp-placeholderText t4"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: colors.fg.disabled,
-                }}
-              >
-                {emptyText}
-              </text>
-            </view>
+        {logs.map((log) => (
+          <list-item key={log.id} item-key={log.id}>
+            {renderEntry ? (
+              renderEntry(log)
+            ) : (
+              <LogItem
+                log={log}
+                expandedArgs={expandedArgs}
+                toggleArg={toggleArg}
+                searchQuery={searchQuery}
+              />
+            )}
           </list-item>
-        ) : (
-          logs.map((log) => (
-            <list-item key={log.id} item-key={log.id}>
-              {renderEntry ? (
-                renderEntry(log)
-              ) : (
-                <LogItem
-                  log={log}
-                  expandedArgs={expandedArgs}
-                  toggleArg={toggleArg}
-                  searchQuery={searchQuery}
-                />
-              )}
-            </list-item>
-          ))
-        )}
+        ))}
       </list>
-      {!pinned && (
+      {/* A list-item cannot fill the height, so the empty text is overlaid on the list and centered */}
+      {logs.length === 0 && (
+        <view className={"cp-placeholder"} user-interaction-enabled={false}>
+          <text
+            className={"cp-placeholderText t4"}
+            style={{
+              fontWeight: fontWeight.regular,
+              color: colors.fg.disabled,
+            }}
+          >
+            {emptyText}
+          </text>
+        </view>
+      )}
+      {!pinned && away && logs.length > 0 && (
         <view className={"cp-jumpToBottomRow"}>
           <view
             className={
               newCount > 0 ? "cp-jumpToBottom" : "cp-jumpToBottom--icon"
             }
-            style={{
-              backgroundColor: colors.bg.layerFloating,
-              borderColor: colors.stroke.neutralWeak,
-            }}
+            style={{ backgroundColor: colors.bg.layerFloating }}
             bindtap={() => {
               draggingRef.current = false;
               updatePinned(true);
               scrollToBottom();
             }}
           >
-            <text
-              className={"cp-jumpToBottomText t3"}
-              style={{
-                fontWeight: fontWeight.medium,
-                color: colors.fg.neutralMuted,
-              }}
-            >
-              {newCount > 0 ? `${newCount} new ↓` : "↓"}
-            </text>
+            {newCount > 0 && (
+              <text
+                className={"cp-jumpToBottomText t3"}
+                style={{
+                  fontWeight: fontWeight.medium,
+                  color: colors.fg.neutralMuted,
+                }}
+              >
+                {`${newCount} new`}
+              </text>
+            )}
+            <Icon name="arrowDown" color={colors.fg.neutralMuted} size={14} />
           </view>
         </view>
       )}

@@ -3,6 +3,7 @@ import {
   type InitialPosition,
   useFloatingButtonDrag,
 } from "../hooks/useFloatingButtonDrag";
+import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
 import { duration } from "../styles/theme";
 import "./FloatingButton.css";
@@ -36,6 +37,10 @@ export const FloatingButton = ({
   initialPosition,
 }: FloatingButtonProps) => {
   const colors = useThemeColors();
+  // Inverted against the screen so it stands out in either theme:
+  // white on black in light theme, the opposite in dark
+  const fill = colors.fg.neutral;
+  const content = colors.bg.layerDefault;
   const {
     phase,
     positionStyle,
@@ -71,25 +76,24 @@ export const FloatingButton = ({
         }}
         {...dragHandlers}
       >
-        <view
-          className={"fb-button"}
-          style={{ backgroundColor: colors.palette.green600 }}
-        >
-          {children}
-          <view className={"fb-shineOverlay"} style={SHINE_STYLES[phase]} />
-        </view>
-        <view
-          className={"fb-reloadButton"}
-          style={{ backgroundColor: colors.palette.green600 }}
-          {...stopDragHandlers}
-          bindtap={handleReload}
-        >
-          <text
-            className={"fb-reloadIcon"}
-            style={{ color: colors.palette.staticWhite }}
+        <view className={"fb-capsule"} style={{ backgroundColor: fill }}>
+          <view className={"fb-button"}>{children}</view>
+          <view
+            className={"fb-divider"}
+            style={{ backgroundColor: `${content}80` }}
+          />
+          <view
+            className={"fb-reloadButton"}
+            {...stopDragHandlers}
+            bindtap={handleReload}
           >
-            {"\u21BB"}
-          </text>
+            <Icon name="reload" color={content} size={16} />
+          </view>
+          <view
+            className={"fb-shineOverlay"}
+            user-interaction-enabled={false}
+            style={SHINE_STYLES[phase]}
+          />
         </view>
       </view>
     </>

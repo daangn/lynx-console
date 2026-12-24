@@ -1,0 +1,56 @@
+/* Width is the measured chip width; when space runs out it shrinks below that and scrolls */
+/* When the search field opens it shrinks to 0 and is hidden */
+.lc-root {
+  position: relative;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  height: 26px;
+}
+
+.lc-root--measuring {
+  flex-shrink: 0;
+}
+
+.lc-scroll {
+  width: 100%;
+  height: 26px;
+}
+
+.lc-row {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  /* The gap must sit inside the scroll area so the chips can shrink to 0 when search opens */
+  padding-right: 8px;
+}
+
+.lc-chip {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  transition: background-color 150ms;
+}
+
+.lc-fog {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+}
+
+.lc-fog-start {
+  left: 0;
+}
+
+.lc-fog-end {
+  right: 0;
+}

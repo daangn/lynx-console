@@ -10,7 +10,7 @@
 
 在浏览器里打开 **[lynx-console.pages.dev](https://lynx-console.pages.dev/zh/)** 就能试用 — 首页内嵌了跑在 Lynx Web Platform 上的示例应用。
 
-https://github.com/user-attachments/assets/dcd874bf-ff2e-4a98-ae03-d83de5fae31c
+https://github.com/user-attachments/assets/13e82bd4-83d7-4e52-ba72-a72b59a8cb29
 
 <img width="492" height="492" alt="lynxconsoleqrcodefullscreen" src="https://github.com/user-attachments/assets/ca735109-c531-44ce-bf81-3a61a61ac2e4" />
 
@@ -149,10 +149,11 @@ function App() {
 
 ### 用标签页筛选
 
-控制台顶部的标签页同一时间只能选中一个。点另一个标签页会切换过去，一个都不选时显示全部。
-打开 `Log` 后会出现日志级别下拉框（`Filter ▼`）；选中 `Network` 时，会切换到带匹配跳转的网络专用界面。
-搜索框不仅看打印出来的文本，也会搜索网络请求的 URL、请求头和请求 / 响应体，命中的网络行会展开到匹配所在的区块。
-向上滚动阅读时，列表不会再跟着新日志往下走，期间新增的条数会显示为 `N new ↓`。
+控制台顶部的标签页同一时间只能选中一个。`All` 显示全部，点另一个标签页会切换过去。选中的标签页会显示其中的条数，例如 `Log (12)`。
+选中 `Log` 时会出现日志级别标签（`LOG` `INFO` `WARN` `ERROR`）；选中 `Network` 时，会切换到带匹配跳转的网络专用界面。
+点放大镜打开搜索框。搜索框不仅看打印出来的文本，也会搜索网络请求的 URL、请求头和请求 / 响应体，命中的网络行会展开到匹配所在的区块。
+向上滚动阅读时，列表不会再跟着新日志往下走，并显示一个带新增条数（`3 new`）的箭头按钮。
+在底部输入框里运行的代码会先于结果记录到日志中。
 
 ### 把控制台日志筛进一个标签页
 

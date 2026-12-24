@@ -10,7 +10,7 @@ Lynx 앱에 내장할 수 있는 인앱 개발자 콘솔이에요. 콘솔 로그
 
 **[lynx-console.pages.dev](https://lynx-console.pages.dev/ko/)** 홈에 Lynx Web Platform 위에서 돌아가는 예제가 임베드돼 있어서, 브라우저에서 바로 써볼 수 있어요.
 
-https://github.com/user-attachments/assets/dcd874bf-ff2e-4a98-ae03-d83de5fae31c
+https://github.com/user-attachments/assets/13e82bd4-83d7-4e52-ba72-a72b59a8cb29
 
 <img width="492" height="492" alt="lynxconsoleqrcodefullscreen" src="https://github.com/user-attachments/assets/ca735109-c531-44ce-bf81-3a61a61ac2e4" />
 
@@ -150,10 +150,11 @@ function App() {
 
 ### 탭으로 걸러 보기
 
-콘솔 위쪽 탭은 한 번에 하나만 켜져요. 다른 탭을 누르면 그 탭으로 바뀌고, 아무것도 안 켜면 전부 보여줘요.
-`Log`를 켜면 레벨 드롭다운(`Filter ▼`)이 나오고, `Network`를 켜면 매치 순회가 되는 네트워크 전용 화면으로 바뀌어요.
-검색창은 찍힌 텍스트뿐 아니라 네트워크 요청의 URL · 헤더 · 본문까지 훑고, 걸린 네트워크 줄은 매치가 있는 섹션이 펼쳐진 채로 강조돼요.
-위로 올려 읽는 동안에는 새 로그를 따라 내려가지 않고, 그동안 쌓인 개수를 `N new ↓` 로 알려줘요.
+콘솔 위쪽 탭은 한 번에 하나만 선택돼요. `All`은 전부 보여주고, 다른 탭을 누르면 그 탭으로 바뀌어요. 선택한 탭에는 `Log (12)`처럼 그 탭에 든 로그 수가 보여요.
+`Log`를 고르면 레벨 칩(`LOG` `INFO` `WARN` `ERROR`)이 나오고, `Network`를 고르면 매치 순회가 되는 네트워크 전용 화면으로 바뀌어요.
+돋보기를 누르면 검색창이 열려요. 검색창은 찍힌 텍스트뿐 아니라 네트워크 요청의 URL · 헤더 · 본문까지 훑고, 걸린 네트워크 줄은 매치가 있는 섹션이 펼쳐진 채로 강조돼요.
+위로 올려 읽는 동안에는 새 로그를 따라 내려가지 않고, 그동안 쌓인 개수(`3 new`)가 적힌 화살표 버튼을 보여줘요.
+아래 입력창에서 실행한 코드는 결과보다 먼저 로그에 남아요.
 
 ### 콘솔 로그를 골라 탭으로 보기
 

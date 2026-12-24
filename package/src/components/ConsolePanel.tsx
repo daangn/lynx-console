@@ -5,20 +5,23 @@ import { matchesLogFilter } from "../utils/matchesLogFilter";
 import { mergeConsoleEntries } from "../utils/mergeConsoleEntries";
 import { isNetworkLog, isPerformanceLog } from "../utils/networkLog";
 import "./ConsolePanel.css";
-import { dismissFilterDropdown, LOG_LEVELS, LogPanel } from "./LogPanel";
-import { MultiTabs, type TabItem } from "./MultiTabs";
+import { LOG_LEVELS, LogPanel } from "./LogPanel";
 import { NetworkPanel } from "./NetworkPanel";
 import { ReplInput } from "./ReplInput";
+import { SegmentedControl, type SegmentItem } from "./SegmentedControl";
 
 interface ConsolePanelProps {
   customTabs?: CustomTab[];
 }
 
 // 필터 탭 하나. match 로 통합 리스트에서 걸러내요
-interface FilterTab extends TabItem {
+interface FilterTab extends SegmentItem {
   match: (log: LogEntry) => boolean;
   renderEntry?: ((entry: LogEntry) => ReactNode) | undefined;
 }
+
+// Segment that shows everything without a filter. Named so it cannot clash with a custom tab key
+const ALL_KEY = "__all__";
 
 // 시트를 닫았다 열어도 필터가 유지되게 모듈 스코프에 들고 있어요
 let savedSelected: string | null = null;
@@ -33,17 +36,28 @@ const buildFilterTabs = (customTabs: CustomTab[] | undefined): FilterTab[] => {
     tabs.push({
       key: "log",
       label: "Log",
+      icon: "terminal",
       // 모니터가 넣은 게 아닌, 사용자가 직접 호출한 console 로그예요
       match: (log) => log.source === undefined,
     });
   }
 
   if (state?.networks) {
-    tabs.push({ key: "network", label: "Network", match: isNetworkLog });
+    tabs.push({
+      key: "network",
+      label: "Network",
+      icon: "network",
+      match: isNetworkLog,
+    });
   }
 
   if (state?.performances) {
-    tabs.push({ key: "performance", label: "Perf", match: isPerformanceLog });
+    tabs.push({
+      key: "performance",
+      label: "Perf",
+      icon: "performance",
+      match: isPerformanceLog,
+    });
   }
 
   for (const tab of customTabs ?? []) {
@@ -75,7 +89,7 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
     [customTabs],
   );
 
-  // 필터 탭은 한 번에 하나만 켜져요. null 이면 전부 보여줘요
+  // Only one filter tab is on at a time. null means All, which shows everything
   const [selected, setSelected] = useState<string | null>(() => savedSelected);
   const [enabledLevels, setEnabledLevels] = useState<Set<LogLevel>>(
     () => savedLevels ?? new Set(LOG_LEVELS),
@@ -98,9 +112,9 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
 
   const activeTab = contentTabs.find((tab) => tab.key === activeContentTab);
   // Network 탭만 단독으로 켜면 매치 순회가 되는 전용 패널을 보여줘요
-  const networkOnly = !activeTab && selected === "network";
+  const networkOnly = !activeContentTab && selected === "network";
   // 레벨 필터는 Log 탭을 켰을 때만 의미가 있어요
-  const showLevelFilter = !activeTab && selected === "log";
+  const showLevelFilter = !activeContentTab && selected === "log";
 
   const activeFilterTab = filterTabs.find((tab) => tab.key === selected);
 
@@ -123,17 +137,39 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
     clearPerformances();
   };
 
-  const toggleFilterTab = (key: string) => {
-    dismissFilterDropdown();
-    setActiveContentTab(null);
-    // 다른 탭을 누르면 그 탭으로 바뀌고, 켜진 탭을 다시 누르면 꺼져요
-    setSelected((prev) => (prev === key ? null : key));
-  };
+  const segments = useMemo<SegmentItem[]>(() => {
+    // Count shown next to the tab name: the total before search and level narrowing
+    const countOf = (tab: FilterTab) => entries.filter(tab.match).length;
+    return [
+      { key: ALL_KEY, label: "All", icon: "all", count: entries.length },
+      // Built-in tabs come first, then the tabs the app added
+      ...filterTabs
+        .filter((tab) => tab.icon)
+        .map((tab) => ({
+          key: tab.key,
+          label: tab.label,
+          icon: tab.icon,
+          count: countOf(tab),
+        })),
+      ...filterTabs
+        .filter((tab) => !tab.icon)
+        .map((tab) => ({
+          key: tab.key,
+          label: tab.label,
+          count: countOf(tab),
+        })),
+      ...contentTabs.map(({ key, label }) => ({ key, label })),
+    ];
+  }, [filterTabs, contentTabs, entries]);
 
-  const toggleContentTab = (key: string) => {
-    dismissFilterDropdown();
-    setSelected(null);
-    setActiveContentTab((prev) => (prev === key ? null : key));
+  const selectSegment = (key: string) => {
+    if (contentTabs.some((tab) => tab.key === key)) {
+      setSelected(null);
+      setActiveContentTab(key);
+      return;
+    }
+    setActiveContentTab(null);
+    setSelected(key === ALL_KEY ? null : key);
   };
 
   const toggleLevel = (level: LogLevel) => {
@@ -162,11 +198,23 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
         />
       );
     }
+    // Number of logs in this tab, before level and search narrowing
+    const tabTotalCount = activeFilterTab
+      ? entries.filter(activeFilterTab.match).length
+      : entries.length;
+    // Each tab is empty for a different reason, so the text follows the tab
+    const tabEmptyText =
+      activeFilterTab === undefined || activeFilterTab.key === "log"
+        ? 'No logs yet. Try console.log("Hello!")'
+        : activeFilterTab.key === "performance"
+          ? "No performance data yet"
+          : `No ${activeFilterTab.label} logs yet`;
     return (
       <LogPanel
         logs={filteredLogs}
         allEntries={entries}
-        totalCount={entries.length}
+        totalCount={tabTotalCount}
+        emptyText={tabEmptyText}
         clearLogs={clearAll}
         renderEntry={activeFilterTab?.renderEntry}
         searchQuery={searchQuery}
@@ -182,16 +230,10 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
 
   return (
     <view className="cp-container">
-      <MultiTabs
-        items={filterTabs}
-        selected={selected}
-        onToggle={toggleFilterTab}
-        contentTabs={contentTabs.map((tab) => ({
-          key: tab.key,
-          label: tab.label,
-        }))}
-        activeContentTab={activeContentTab}
-        onContentTabToggle={toggleContentTab}
+      <SegmentedControl
+        items={segments}
+        selected={activeContentTab ?? selected ?? ALL_KEY}
+        onSelect={selectSegment}
       />
       {renderBody()}
       {/* 어떤 탭을 보고 있든 코드는 실행할 수 있어야 해요 */}

@@ -40,6 +40,8 @@ export interface LynxConsoleProps {
   safeAreaInsetBottom?: string;
   safeAreaInsetTop?: string;
   customTabs?: CustomTab[];
+  /** Shows the built-in Data tab with init data, `lynx.__globalProps` and `SystemInfo`. Defaults to true. */
+  showDataTab?: boolean;
   initialPosition?: {
     top?: number;
     left?: number;
@@ -65,6 +67,7 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
       safeAreaInsetBottom = "50px",
       safeAreaInsetTop,
       customTabs,
+      showDataTab = true,
       initialPosition,
       renderFloatingButton,
       useOverlay = false,
@@ -166,7 +169,10 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                 useOverlay={useOverlay}
               >
                 <CopyContext.Provider value={onCopy}>
-                  <ConsolePanel customTabs={customTabs} />
+                  <ConsolePanel
+                    customTabs={customTabs}
+                    showDataTab={showDataTab}
+                  />
                 </CopyContext.Provider>
               </BottomSheet>
             )}

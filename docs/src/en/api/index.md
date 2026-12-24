@@ -13,6 +13,7 @@ description: Props, the console handle, and the monitor init functions.
 | `safeAreaInsetBottom` | `string` | `"50px"` | Bottom safe area inset for the panel. |
 | `safeAreaInsetTop` | `string` | `"24px"` | Top safe area inset, used only when the console opens as a side panel (see below). |
 | `customTabs` | `CustomTab[]` | `undefined` | Extra tabs to show in the console. |
+| `showDataTab` | `boolean` | `true` | Shows the built-in `Data` tab with init data, `lynx.__globalProps` and `SystemInfo`. |
 | `useOverlay` | `boolean` | `false` | Opens the panel inside Lynx `<overlay>` so it floats above the page wherever `LynxConsole` is mounted. The host app must register the `overlay` element (see below). |
 | `onCopy` | `(text: string) => void` | `undefined` | Receives the text when a copy button is tapped. Lynx has no clipboard API, so write it to the clipboard with your own native module. Copy buttons only show when this is set. |
 | `initialPosition` | `{ top?: number; left?: number; right?: number; bottom?: number }` | `{ right: 16, bottom: 84 }` | Initial position (px) of the floating button. Each side is independent, so you can anchor it to any corner (e.g. `{ top: 50, left: 16 }`). When both `top` and `bottom` (or both `left` and `right`) are given, `top` / `left` win. Once the user drags the button, the saved position takes precedence. |

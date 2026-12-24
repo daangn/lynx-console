@@ -5,6 +5,7 @@ import { matchesLogFilter } from "../utils/matchesLogFilter";
 import { mergeConsoleEntries } from "../utils/mergeConsoleEntries";
 import { isNetworkLog, isPerformanceLog } from "../utils/networkLog";
 import "./ConsolePanel.css";
+import { DataPanel } from "./DataPanel";
 import { LOG_LEVELS, LogPanel } from "./LogPanel";
 import { NetworkPanel } from "./NetworkPanel";
 import { ReplInput } from "./ReplInput";
@@ -12,6 +13,7 @@ import { SegmentedControl, type SegmentItem } from "./SegmentedControl";
 
 interface ConsolePanelProps {
   customTabs?: CustomTab[];
+  showDataTab?: boolean;
 }
 
 // 필터 탭 하나. match 로 통합 리스트에서 걸러내요
@@ -22,6 +24,8 @@ interface FilterTab extends SegmentItem {
 
 // Segment that shows everything without a filter. Named so it cannot clash with a custom tab key
 const ALL_KEY = "__all__";
+// Built-in tab that shows globalProps and initData
+const DATA_KEY = "__data__";
 
 // 시트를 닫았다 열어도 필터가 유지되게 모듈 스코프에 들고 있어요
 let savedSelected: string | null = null;
@@ -73,7 +77,10 @@ const buildFilterTabs = (customTabs: CustomTab[] | undefined): FilterTab[] => {
   return tabs;
 };
 
-export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
+export const ConsolePanel = ({
+  customTabs,
+  showDataTab = true,
+}: ConsolePanelProps) => {
   const { logs, clearLogs } = useConsole();
   const { networks, clearNetworks } = useNetwork();
   const { performances, clearPerformances } = usePerformance();
@@ -151,6 +158,9 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
           icon: tab.icon,
           count: countOf(tab),
         })),
+      ...(showDataTab
+        ? [{ key: DATA_KEY, label: "Data", icon: "data" as const }]
+        : []),
       ...filterTabs
         .filter((tab) => !tab.icon)
         .map((tab) => ({
@@ -160,10 +170,10 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
         })),
       ...contentTabs.map(({ key, label }) => ({ key, label })),
     ];
-  }, [filterTabs, contentTabs, entries]);
+  }, [filterTabs, contentTabs, showDataTab, entries]);
 
   const selectSegment = (key: string) => {
-    if (contentTabs.some((tab) => tab.key === key)) {
+    if (key === DATA_KEY || contentTabs.some((tab) => tab.key === key)) {
       setSelected(null);
       setActiveContentTab(key);
       return;
@@ -180,11 +190,14 @@ export const ConsolePanel = ({ customTabs }: ConsolePanelProps) => {
     });
   };
 
-  if (filterTabs.length === 0 && contentTabs.length === 0) {
+  if (filterTabs.length === 0 && contentTabs.length === 0 && !showDataTab) {
     return null;
   }
 
   const renderBody = () => {
+    if (showDataTab && activeContentTab === DATA_KEY) {
+      return <DataPanel />;
+    }
     if (activeTab && "renderContent" in activeTab) {
       return activeTab.renderContent();
     }

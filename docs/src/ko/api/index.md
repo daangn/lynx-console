@@ -13,6 +13,7 @@ description: props, handle, 모니터 초기화 함수예요.
 | `safeAreaInsetBottom` | `string` | `"50px"` | 패널 하단 세이프 에어리어 값이에요. |
 | `safeAreaInsetTop` | `string` | `"24px"` | 상단 세이프 에어리어 값이에요. 사이드 패널로 열릴 때만 써요(아래 참고). |
 | `customTabs` | `CustomTab[]` | `undefined` | 콘솔에 추가로 표시할 탭이에요. |
+| `showDataTab` | `boolean` | `true` | init data, `lynx.__globalProps`, `SystemInfo`를 보여주는 기본 `Data` 탭을 표시해요. |
 | `useOverlay` | `boolean` | `false` | 패널을 Lynx `<overlay>` 안에 열어요. `LynxConsole`을 어디에 두든 페이지 위에 떠요. 호스트 앱에 `overlay` 엘리먼트가 등록돼 있어야 해요(아래 참고). |
 | `onCopy` | `(text: string) => void` | `undefined` | 복사 버튼을 누르면 그 텍스트를 받아요. Lynx에는 클립보드 API가 없어서, 앱의 네이티브 모듈로 클립보드에 써요. 이 값을 줘야 복사 버튼이 보여요. |
 | `initialPosition` | `{ top?: number; left?: number; right?: number; bottom?: number }` | `{ right: 16, bottom: 84 }` | 플로팅 버튼의 초기 위치(px)예요. 각 변이 독립적이라 원하는 모서리에 붙일 수 있어요(예: `{ top: 50, left: 16 }`). `top`과 `bottom` (또는 `left`와 `right`)을 함께 주면 `top` / `left`가 이겨요. 사용자가 버튼을 드래그한 뒤에는 저장된 위치가 우선해요. |

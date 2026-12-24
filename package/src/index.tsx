@@ -123,8 +123,8 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
             style={{
               backgroundColor: renderFloatingButton
                 ? "transparent"
-                : colors.bg.layerDefault,
-              color: colors.fg.neutral,
+                : colors.bg.default,
+              color: colors.fg.default,
             }}
           >
             {renderFloatingButton ? (
@@ -136,7 +136,7 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
               >
                 <text
                   className="fb-text t4"
-                  style={textStyle(colors.bg.layerDefault, fontWeight.medium)}
+                  style={textStyle(colors.bg.default, fontWeight.medium)}
                 >
                   LynxConsole
                 </text>
@@ -144,7 +144,7 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                 {(!isWebPlatform || latestFcp) && (
                   <text
                     className="fb-text t3"
-                    style={textStyle(colors.bg.layerDefault)}
+                    style={textStyle(colors.bg.default)}
                   >
                     {`${latestFcp?.name ?? "FCP"}: ${latestFcp?.duration ? latestFcp.duration.toFixed(2) : "--"}ms`}
                   </text>

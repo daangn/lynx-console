@@ -52,14 +52,14 @@ export const ReplInput = () => {
     >
       <Icon
         name="chevronRight"
-        color={hasCode ? colors.fg.neutral : colors.fg.placeholder}
+        color={hasCode ? colors.fg.default : colors.fg.placeholder}
         size={18}
       />
       <input
         ref={inputRef}
         className={`s-grow s-input ${isDarkColors(colors) ? "s-input--dark" : ""} t4`}
         style={{
-          ...textStyle(colors.fg.neutral),
+          ...textStyle(colors.fg.default),
           caretColor: colors.palette.green600,
         }}
         placeholder="Run JavaScript"
@@ -72,10 +72,10 @@ export const ReplInput = () => {
       {hasCode && (
         <view
           className={"cp-replRunButton s-center"}
-          style={{ backgroundColor: colors.bg.layerFloating }}
+          style={{ backgroundColor: colors.bg.popover }}
           bindtap={handleRun}
         >
-          <Icon name="enter" color={colors.fg.neutral} size={16} />
+          <Icon name="enter" color={colors.fg.default} size={16} />
         </view>
       )}
     </view>

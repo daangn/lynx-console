@@ -28,14 +28,14 @@ export function DetailTabs<T extends string>({
             key={tab}
             className={"np-tab"}
             style={{
-              backgroundColor: isActive ? colors.bg.neutralWeak : "transparent",
+              backgroundColor: isActive ? colors.bg.muted : "transparent",
             }}
             bindtap={() => onSelectTab(tab)}
           >
             <text
               className={"t2"}
               style={textStyle(
-                isActive ? colors.fg.neutral : colors.fg.neutralSubtle,
+                isActive ? colors.fg.default : colors.fg.subtle,
                 fontWeight.medium,
               )}
             >

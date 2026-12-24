@@ -107,7 +107,7 @@ export const NetworkWaterfall = ({
       label: getShortPath(network.url),
       labelColor: getPathColor(colors, network),
       value: formatDuration(network.duration),
-      valueColor: slow ? colors.fg.neutral : colors.fg.neutralSubtle,
+      valueColor: slow ? colors.fg.default : colors.fg.subtle,
       bold: slow,
       start,
       end,

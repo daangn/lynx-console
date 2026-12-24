@@ -65,7 +65,7 @@ export const NetworkSearchBar = ({
           <view className={"np-matchNav s-row"}>
             <text
               className={"np-matchCount t2"}
-              style={textStyle(colors.fg.neutralSubtle, fontWeight.medium)}
+              style={textStyle(colors.fg.subtle, fontWeight.medium)}
             >
               {totalMatches > 0 ? `${activeIndex + 1}/${totalMatches}` : "0/0"}
             </text>
@@ -76,15 +76,13 @@ export const NetworkSearchBar = ({
               <view
                 key={icon}
                 className={"np-matchNavButton"}
-                style={{ backgroundColor: colors.bg.neutralWeak }}
+                style={{ backgroundColor: colors.bg.muted }}
                 bindtap={() => goToMatch(delta)}
               >
                 <Icon
                   name={icon}
                   color={
-                    totalMatches > 0
-                      ? colors.fg.neutralMuted
-                      : colors.fg.disabled
+                    totalMatches > 0 ? colors.fg.muted : colors.fg.disabled
                   }
                   size={14}
                 />

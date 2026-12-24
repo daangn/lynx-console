@@ -263,7 +263,7 @@ export default function BottomSheet({
           className={isSide ? "bs-content bs-content--side" : "bs-content"}
           catchtap={() => {}}
           style={{
-            background: colors.bg.layerFloating,
+            background: colors.bg.popover,
             ...sizeStyle,
             transform: isVisible ? visibleTransform : hiddenTransform,
             transition: isDragging

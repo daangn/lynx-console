@@ -53,7 +53,7 @@ export const TimelineChart = ({
                 className={"tc-legendDot"}
                 style={{ backgroundColor: color }}
               />
-              <text className={"t1"} style={textStyle(colors.fg.neutralSubtle)}>
+              <text className={"t1"} style={textStyle(colors.fg.subtle)}>
                 {label}
               </text>
             </view>
@@ -80,7 +80,7 @@ export const TimelineChart = ({
               )}
               <view
                 className={"tc-tickLine"}
-                style={{ backgroundColor: colors.stroke.neutralWeak }}
+                style={{ backgroundColor: colors.border.default }}
               />
             </view>
           ))}
@@ -93,9 +93,7 @@ export const TimelineChart = ({
             }
             style={{
               // Translucent, so the grid lines stay visible
-              backgroundColor: row.selected
-                ? colors.stroke.neutralSubtle
-                : undefined,
+              backgroundColor: row.selected ? colors.border.subtle : undefined,
             }}
             bindtap={row.onTap}
           >

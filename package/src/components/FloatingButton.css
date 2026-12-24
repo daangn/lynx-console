@@ -1,9 +1,6 @@
 .fb-wrapper {
   position: fixed;
   z-index: 9997;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   overflow: visible;
 }
 
@@ -20,9 +17,6 @@
 .fb-capsule {
   position: relative;
   overflow: hidden;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   border-radius: 999px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
@@ -51,18 +45,11 @@
   border-radius: 9999px;
 }
 
-.fb-title {
-  text-align: center;
-}
-
-.fb-subtitle {
+.fb-text {
   text-align: center;
 }
 
 .fb-reloadButton {
   width: 36px;
   height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }

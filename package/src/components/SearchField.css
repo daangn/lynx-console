@@ -15,9 +15,6 @@
 }
 
 .sf-pill {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   max-width: 100%;
   height: 28px;
   border-radius: 999px;
@@ -29,32 +26,7 @@
 }
 
 .sf-icon {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-}
-
-.sf-input {
-  flex: 1;
-}
-
-/* The values match fg.placeholder in theme.ts */
-.sf-input::placeholder {
-  color: #b0b3ba;
-}
-
-.sf-input--dark::placeholder {
-  color: #868b94;
-}
-
-.sf-close {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
   width: 28px;
   height: 28px;
 }

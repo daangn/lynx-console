@@ -10,7 +10,7 @@ import type { NodesRef } from "@lynx-js/types";
 import { useFollowBottom } from "../hooks/useFollowBottom";
 import { alignNodeToTop } from "../hooks/useScrollToActiveMatch";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { textStyle } from "../styles/theme";
 import type { LogEntry } from "../types";
 import { getFirstMatchPath } from "../utils/logSearch";
 import "./ConsolePanel.css";
@@ -93,7 +93,7 @@ export const LogList = ({
 
   return (
     <view
-      className={"cp-logListWrapper"}
+      className={"cp-logListWrapper s-col"}
       bindlayoutchange={(e) => follow.onListHeightChange(e.detail.height)}
     >
       <list
@@ -130,14 +130,11 @@ export const LogList = ({
       </list>
       {/* A list-item cannot fill the height, so the empty text is overlaid on the list and centered */}
       {logs.length === 0 && (
-        <view className={"cp-placeholder"} user-interaction-enabled={false}>
-          <text
-            className={"cp-placeholderText t4"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.disabled,
-            }}
-          >
+        <view
+          className={"cp-placeholder s-center"}
+          user-interaction-enabled={false}
+        >
+          <text className={"t4"} style={textStyle(colors.fg.disabled)}>
             {emptyText}
           </text>
         </view>

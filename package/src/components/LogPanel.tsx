@@ -8,17 +8,13 @@ import {
 import type { NodesRef } from "@lynx-js/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
 import { createSearchFilter } from "../utils/logSearch";
+import { ToolbarButton } from "./ToolbarButton";
 import "./ConsolePanel.css";
-import { Icon } from "../icons/Icon";
 import { Chips } from "./Chips";
-import {
-  FloatingToolbar,
-  getButtonShadow,
-  TOOLBAR_TRAILING_WIDTH,
-} from "./FloatingToolbar";
+import { FloatingToolbar, TOOLBAR_TRAILING_WIDTH } from "./FloatingToolbar";
 import { LogList } from "./LogList";
 import { SearchField } from "./SearchField";
 
@@ -108,7 +104,7 @@ export const LogPanel = ({
     headerWidth > 0 ? headerWidth - TOOLBAR_TRAILING_WIDTH : undefined;
 
   return (
-    <view className={"cp-logContainer"}>
+    <view className={"cp-logContainer s-col s-grow"}>
       <LogList
         logs={visibleLogs}
         allEntries={allEntries}
@@ -135,7 +131,7 @@ export const LogPanel = ({
           />
         )}
         {/* With chips, push the search button to the right edge */}
-        {levelFilter && <view className={"cp-headerSpacer"} />}
+        {levelFilter && <view className={"s-grow"} />}
         <SearchField
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
@@ -145,38 +141,20 @@ export const LogPanel = ({
           // Shows how many of the total the search matched
           trailing={
             // Nested text does not inherit font size on Android, so use two sibling texts and center them vertically
-            <view className={"cp-logCount"}>
+            <view className={"cp-logCount s-row"}>
               <text
                 className={"t2"}
-                style={{
-                  fontWeight: fontWeight.bold,
-                  color: colors.fg.neutralMuted,
-                }}
+                style={textStyle(colors.fg.neutralMuted, fontWeight.bold)}
               >
                 {String(visibleLogs.length)}
               </text>
-              <text
-                className={"t2"}
-                style={{
-                  fontWeight: fontWeight.regular,
-                  color: colors.fg.neutralSubtle,
-                }}
-              >
+              <text className={"t2"} style={textStyle(colors.fg.neutralSubtle)}>
                 {` / ${totalCount}`}
               </text>
             </view>
           }
         />
-        <view
-          className={"cp-clearButton"}
-          style={{
-            backgroundColor: colors.bg.neutralWeak,
-            boxShadow: getButtonShadow(colors.bg.layerFloating),
-          }}
-          bindtap={clearLogs}
-        >
-          <Icon name="trash" color={colors.fg.neutralMuted} size={16} />
-        </view>
+        <ToolbarButton icon="trash" onTap={clearLogs} />
       </FloatingToolbar>
     </view>
   );

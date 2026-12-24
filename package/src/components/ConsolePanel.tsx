@@ -243,7 +243,7 @@ export const ConsolePanel = ({
   };
 
   return (
-    <view className="cp-container">
+    <view className="cp-container s-col">
       <SegmentedControl
         items={segments}
         selected={activeContentTab ?? selected ?? ALL_KEY}

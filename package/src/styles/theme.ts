@@ -99,6 +99,11 @@ export const fontWeight = {
   bold: "700",
 } as const;
 
+export const textStyle = (
+  color: string,
+  weight: (typeof fontWeight)[keyof typeof fontWeight] = fontWeight.regular,
+) => ({ color, fontWeight: weight });
+
 export const duration = {
   d4: "200ms",
   d6: "300ms",

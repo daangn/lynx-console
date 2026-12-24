@@ -17,7 +17,7 @@ import { useLatestFcp } from "./hooks/useLatestFcp";
 import { readSystemInfoViewport, useViewport } from "./hooks/useViewport";
 import { isWebPlatform } from "./shared/isWebPlatform";
 import { ThemeProvider } from "./styles/ThemeContext";
-import { getColors } from "./styles/theme";
+import { fontWeight, getColors, textStyle } from "./styles/theme";
 import type { CustomTab } from "./types";
 
 export interface LynxConsoleHandle {
@@ -135,22 +135,16 @@ const LynxConsole = forwardRef<LynxConsoleHandle, LynxConsoleProps>(
                 initialPosition={initialPosition}
               >
                 <text
-                  className="fb-title t4"
-                  style={{
-                    fontWeight: "500",
-                    color: colors.bg.layerDefault,
-                  }}
+                  className="fb-text t4"
+                  style={textStyle(colors.bg.layerDefault, fontWeight.medium)}
                 >
                   LynxConsole
                 </text>
                 {/* web은 performance entry가 오지 않아 실제 수집된 경우에만 표시해요 */}
                 {(!isWebPlatform || latestFcp) && (
                   <text
-                    className="fb-subtitle t3"
-                    style={{
-                      fontWeight: "400",
-                      color: colors.bg.layerDefault,
-                    }}
+                    className="fb-text t3"
+                    style={textStyle(colors.bg.layerDefault)}
                   >
                     {`${latestFcp?.name ?? "FCP"}: ${latestFcp?.duration ? latestFcp.duration.toFixed(2) : "--"}ms`}
                   </text>

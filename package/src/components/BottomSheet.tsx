@@ -294,7 +294,7 @@ export default function BottomSheet({
           </view>
           {!isSide && <view className="bs-handleSpacer" />}
           <view
-            className={isSide ? "bs-body bs-body--side" : "bs-body"}
+            className={`bs-body s-col s-grow ${isSide ? "bs-body--side" : ""}`}
             style={{
               paddingBottom:
                 keyboardHeight > 0
@@ -305,7 +305,7 @@ export default function BottomSheet({
           >
             {children}
           </view>
-          {footer && <view className="bs-footer">{footer}</view>}
+          {footer && <view className="bs-footer s-col">{footer}</view>}
         </view>
       </view>
     </scroll-view>

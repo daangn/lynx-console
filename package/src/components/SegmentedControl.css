@@ -5,7 +5,6 @@
 }
 
 .sc-track {
-  flex: 1;
   position: relative;
   display: flex;
   flex-direction: row;
@@ -14,7 +13,6 @@
 }
 
 .sc-scroll {
-  flex: 1;
   height: 42px;
 }
 
@@ -24,10 +22,6 @@
   display: flex;
   flex-direction: row;
   padding: 4px;
-}
-
-.sc-row-fill {
-  flex: 1;
 }
 
 .sc-row-scroll {
@@ -51,17 +45,10 @@
 
 .sc-segment {
   position: relative;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   justify-content: center;
   gap: 5px;
   height: 34px;
   border-radius: 999px;
-}
-
-.sc-segment-fill {
-  flex: 1;
 }
 
 /* When everything fits, segments share the width; when it overflows, each hugs its text */
@@ -75,19 +62,4 @@
   font-size: 0.875rem;
   line-height: 1.1875rem;
   transition: color 200ms;
-}
-
-.sc-fog {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 32px;
-}
-
-.sc-fog-start {
-  left: 0;
-}
-
-.sc-fog-end {
-  right: 0;
 }

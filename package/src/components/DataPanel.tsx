@@ -26,8 +26,8 @@ export const DataPanel = () => {
   const value = values[source];
 
   return (
-    <view className={"dp-container"}>
-      <view className={"dp-toolbar"}>
+    <view className={"s-col s-grow"}>
+      <view className={"dp-toolbar s-row"}>
         <Chips
           items={SOURCES.map((item) => ({ key: item, label: item }))}
           isActive={(key) => key === source}
@@ -40,7 +40,7 @@ export const DataPanel = () => {
       {/* The key resets the scroll position when the source changes */}
       <scroll-view
         key={source}
-        className={"dp-scroll"}
+        className={"s-grow"}
         scroll-orientation="vertical"
       >
         <view

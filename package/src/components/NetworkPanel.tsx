@@ -8,7 +8,7 @@ import type { NodesRef } from "@lynx-js/types";
 import { useFollowBottom } from "../hooks/useFollowBottom";
 import { useNetworkSearch } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { textStyle } from "../styles/theme";
 import type { NetworkEntry } from "../types";
 import { TOOLBAR_SPACE } from "./FloatingToolbar";
 import { JumpToBottom } from "./JumpToBottom";
@@ -51,7 +51,7 @@ const NetworkList = ({
 
   return (
     <view
-      className={"cp-logListWrapper"}
+      className={"cp-logListWrapper s-col"}
       bindlayoutchange={(e) => follow.onListHeightChange(e.detail.height)}
     >
       <list
@@ -150,15 +150,12 @@ export const NetworkPanel = ({
   );
 
   return (
-    <view className={"np-container"}>
+    <view className={"np-container s-col"}>
       {networks.length === 0 ? (
-        <view className={"np-placeholder"}>
+        <view className={"s-center s-grow"}>
           <text
             className={"np-placeholderText t4"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.disabled,
-            }}
+            style={textStyle(colors.fg.disabled)}
           >
             No network requests yet
           </text>

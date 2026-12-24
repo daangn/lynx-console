@@ -8,7 +8,7 @@ import {
 import type { BaseEvent, InputInputEvent, NodesRef } from "@lynx-js/types";
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight, isDarkColors } from "../styles/theme";
+import { isDarkColors, textStyle } from "../styles/theme";
 import { getButtonShadow } from "./FloatingToolbar";
 import "./SearchField.css";
 
@@ -94,7 +94,7 @@ export const SearchField = ({
       bindlayoutchange={(e) => setSlotWidth(e.detail.width)}
     >
       <view
-        className={animated ? "sf-pill sf-pill-animated" : "sf-pill"}
+        className={`sf-pill s-row ${animated ? "sf-pill-animated" : ""}`}
         style={{
           width: isOpen ? openWidth : `${COLLAPSED_WIDTH}px`,
           backgroundColor: colors.bg.neutralWeak,
@@ -102,7 +102,7 @@ export const SearchField = ({
         }}
         bindtap={open}
       >
-        <view className={"sf-icon"}>
+        <view className={"sf-icon s-center"}>
           <Icon
             name="search"
             color={isOpen ? colors.fg.placeholder : colors.fg.neutralMuted}
@@ -111,12 +111,9 @@ export const SearchField = ({
         </view>
         <input
           ref={inputRef}
-          className={
-            isDarkColors(colors) ? "sf-input sf-input--dark t3" : "sf-input t3"
-          }
+          className={`s-grow s-input ${isDarkColors(colors) ? "s-input--dark" : ""} t3`}
           style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutral,
+            ...textStyle(colors.fg.neutral),
             caretColor: colors.palette.green600,
           }}
           placeholder={placeholder}
@@ -134,7 +131,7 @@ export const SearchField = ({
         />
         {isOpen && hasQuery && trailing}
         {isOpen && (
-          <view className={"sf-close"} catchtap={close}>
+          <view className={"sf-icon s-center"} catchtap={close}>
             <Icon name="close" color={colors.fg.placeholder} size={14} />
           </view>
         )}

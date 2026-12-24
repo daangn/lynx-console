@@ -1,6 +1,6 @@
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 import "./ConsolePanel.css";
 
 interface JumpToBottomProps {
@@ -14,17 +14,14 @@ export const JumpToBottom = ({ newCount, onTap }: JumpToBottomProps) => {
   return (
     <view className={"cp-jumpToBottomRow"}>
       <view
-        className={newCount > 0 ? "cp-jumpToBottom" : "cp-jumpToBottom--icon"}
+        className={`cp-jumpToBottom ${newCount > 0 ? "cp-jumpToBottom--count s-row" : "cp-jumpToBottom--icon s-center"}`}
         style={{ backgroundColor: colors.bg.layerFloating }}
         bindtap={onTap}
       >
         {newCount > 0 && (
           <text
-            className={"cp-jumpToBottomText t3"}
-            style={{
-              fontWeight: fontWeight.medium,
-              color: colors.fg.neutralMuted,
-            }}
+            className={"t3"}
+            style={textStyle(colors.fg.neutralMuted, fontWeight.medium)}
           >
             {`${newCount} new`}
           </text>

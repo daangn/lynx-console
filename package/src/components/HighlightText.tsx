@@ -1,7 +1,7 @@
 import type { RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
-import { fontWeight } from "../styles/theme";
+import { fontWeight, textStyle } from "../styles/theme";
 
 interface HighlightSegment {
   text: string;
@@ -135,10 +135,12 @@ export const HighlightText = ({
               backgroundColor: isActive
                 ? colors.highlight.activeBg
                 : colors.highlight.matchBg,
-              color: isActive
-                ? colors.highlight.activeText
-                : colors.highlight.matchText,
-              fontWeight: fontWeight.bold,
+              ...textStyle(
+                isActive
+                  ? colors.highlight.activeText
+                  : colors.highlight.matchText,
+                fontWeight.bold,
+              ),
             }}
           >
             {segment.text}

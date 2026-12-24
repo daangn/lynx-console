@@ -68,7 +68,7 @@ export const FloatingButton = ({
         <view className={"fb-dragOverlay"} {...dragOverlayHandlers} />
       )}
       <view
-        className={"fb-wrapper"}
+        className={"fb-wrapper s-row"}
         style={{
           ...positionStyle,
           transform: isDragging ? "scale(1.05)" : "scale(1)",
@@ -76,14 +76,14 @@ export const FloatingButton = ({
         }}
         {...dragHandlers}
       >
-        <view className={"fb-capsule"} style={{ backgroundColor: fill }}>
+        <view className={"fb-capsule s-row"} style={{ backgroundColor: fill }}>
           <view className={"fb-button"}>{children}</view>
           <view
             className={"fb-divider"}
             style={{ backgroundColor: `${content}80` }}
           />
           <view
-            className={"fb-reloadButton"}
+            className={"fb-reloadButton s-center"}
             {...stopDragHandlers}
             bindtap={handleReload}
           >

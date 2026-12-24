@@ -1,5 +1,4 @@
 import { lazy, Suspense } from '@lynx-js/react';
-import { GlobalPropsPanel } from './components';
 import { CustomFloatingButton } from './components/CustomFloatingButton';
 
 // Lazy-import lynx-console only here: separate lazy imports per entry break the lazy bundle
@@ -29,15 +28,6 @@ export const DevTool = ({
           key: 'track',
           label: 'Track',
           filter: /^track /,
-        },
-        {
-          key: 'debug',
-          label: 'Debug',
-          renderContent: () => (
-            <view className="app-debugPanel">
-              <GlobalPropsPanel />
-            </view>
-          ),
         },
       ]}
     />

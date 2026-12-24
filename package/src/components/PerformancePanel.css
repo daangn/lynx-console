@@ -1,19 +1,8 @@
 .pp-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding-top: 4px;
-}
-
-.pp-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  padding-bottom: 4px;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
 }
 
 .pp-clearButton {
@@ -38,8 +27,6 @@
 
 .pp-item {
   padding: 8px;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
 }
 
 .pp-itemHeader {

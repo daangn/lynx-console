@@ -1,5 +1,6 @@
 import type { LogEntry, NetworkEntry, PerformanceEntryData } from "../types";
 import { formatNetworkResponseBody } from "./formatBody";
+import { getPreview, isExpandable } from "./inspectValue";
 import { getLogSearchStrings } from "./matchesLogFilter";
 import { getNetworkLogEntry, getPerformanceLogEntry } from "./networkLog";
 
@@ -23,6 +24,22 @@ const performanceStrings = (perf: PerformanceEntryData): string[] => [
   ...(perf.metrics ?? []).map((metric) => metric.name),
 ];
 
+// Logs do not change once added, so each one builds its previews once and not on every keystroke
+const previewsByLog = new WeakMap<LogEntry, string[]>();
+
+// Collapsed objects show their preview in the row, so what is visible there is searchable
+const previewStrings = (log: LogEntry): string[] => {
+  const cached = previewsByLog.get(log);
+  if (cached) return cached;
+  const previews = log.args.filter(isExpandable).map((arg) =>
+    getPreview(arg)
+      .map((segment) => segment.text)
+      .join(""),
+  );
+  previewsByLog.set(log, previews);
+  return previews;
+};
+
 // 통합 리스트의 검색이에요. 콘솔 텍스트에 더해 네트워크 · 성능 엔트리의 속살까지 훑어요
 export const matchesSearchQuery = (log: LogEntry, query: string): boolean => {
   const needle = query.trim().toLowerCase();
@@ -32,6 +49,7 @@ export const matchesSearchQuery = (log: LogEntry, query: string): boolean => {
   const perf = getPerformanceLogEntry(log);
   const haystack = [
     ...getLogSearchStrings(log),
+    ...(log.source ? [] : previewStrings(log)),
     ...(network ? networkStrings(network) : []),
     ...(perf ? performanceStrings(perf) : []),
   ];

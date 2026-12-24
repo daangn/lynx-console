@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { TOOLBAR_SPACE } from "../components/FloatingToolbar";
 import { invokeAsync } from "../utils/invokeAsync";
 import type { NetworkTab } from "./useNetworkSearch";
 
@@ -27,7 +28,8 @@ async function alignNodeToTop(
     invokeAsync<{ top: number }>(listNode, "boundingClientRect"),
   ]);
   if (isCancelled()) return true;
-  const offset = nodeRect.top - listRect.top;
+  // The toolbar floats over the top of the list, so stop right below it
+  const offset = nodeRect.top - listRect.top - TOOLBAR_SPACE;
   if (Math.abs(offset) > 1) {
     await invokeAsync(listNode, "scrollBy", { offset });
   }

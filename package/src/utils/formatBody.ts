@@ -37,3 +37,17 @@ export const formatNetworkResponseBody = (network: NetworkEntry): string => {
   formattedByEntry.set(network, formatted);
   return formatted;
 };
+
+/** Whether parsed JSON holds a number too large to be exact, such as a 64-bit id */
+export const hasUnsafeNumber = (json: unknown): boolean => {
+  const pending: unknown[] = [json];
+  while (pending.length > 0) {
+    const value = pending.pop();
+    if (typeof value === "number") {
+      if (Math.abs(value) > Number.MAX_SAFE_INTEGER) return true;
+    } else if (typeof value === "object" && value !== null) {
+      for (const child of Object.values(value)) pending.push(child);
+    }
+  }
+  return false;
+};

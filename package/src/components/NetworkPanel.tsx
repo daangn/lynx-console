@@ -1,8 +1,11 @@
 import { useState } from "@lynx-js/react";
+import { useFollowBottom } from "../hooks/useFollowBottom";
 import { useNetworkSearch } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { NetworkEntry } from "../types";
+import { TOOLBAR_SPACE } from "./FloatingToolbar";
+import { JumpToBottom } from "./JumpToBottom";
 import { NetworkListItem } from "./NetworkListItem";
 import "./NetworkPanel.css";
 import { NetworkSearchBar } from "./NetworkSearchBar";
@@ -27,6 +30,14 @@ export const NetworkPanel = ({
   // 매치로 자동 펼쳐졌지만 사용자가 직접 접은 항목들(자동 펼침을 무시)
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
   const search = useNetworkSearch(networks, searchQuery);
+  // An open request or a search result must stay in place when new requests arrive
+  const follow = useFollowBottom({
+    listRef: search.listRef,
+    items: networks,
+    paused:
+      networks.some((network) => network.id === selectedId) ||
+      searchQuery.trim().length > 0,
+  });
 
   const isExpanded = (id: string): boolean => {
     if (collapsedIds.has(id)) return false;
@@ -54,16 +65,6 @@ export const NetworkPanel = ({
 
   return (
     <view className={"np-container"}>
-      <NetworkSearchBar
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        searchInputRef={search.searchInputRef}
-        totalMatches={search.totalMatches}
-        activeIndex={search.activeIndex}
-        goToMatch={search.goToMatch}
-        clearNetworks={clearNetworks}
-      />
-
       {networks.length === 0 ? (
         <view className={"np-placeholder"}>
           <text
@@ -77,29 +78,61 @@ export const NetworkPanel = ({
           </text>
         </view>
       ) : (
-        <list
-          ref={search.listRef}
-          scroll-orientation="vertical"
-          className={"np-list"}
+        <view
+          className={"cp-logListWrapper"}
+          bindlayoutchange={(e) => follow.onListHeightChange(e.detail.height)}
         >
-          {networks.map((network) => (
-            <list-item key={network.id} item-key={network.id}>
-              <NetworkListItem
-                network={network}
-                expanded={isExpanded(network.id)}
-                onToggle={() => toggleExpanded(network.id)}
-                activeTab={search.getActiveTab(network.id)}
-                searchQuery={searchQuery}
-                onSelectTab={(tab) => search.selectTab(network.id, tab)}
-                getActiveOccurrence={(nodeKey) =>
-                  search.getActiveOccurrence(network.id, nodeKey)
-                }
-                getNodeRef={(nodeKey) => search.getNodeRef(network.id, nodeKey)}
-              />
-            </list-item>
-          ))}
-        </list>
+          <list
+            ref={search.listRef}
+            scroll-orientation="vertical"
+            className={"cp-logList"}
+            {...follow.listProps}
+          >
+            {networks.map((network, index) => (
+              <list-item key={network.id} item-key={network.id}>
+                <view
+                  {...(index === networks.length - 1 && {
+                    ref: follow.lastItemRef,
+                  })}
+                  style={{
+                    paddingTop: index === 0 ? `${TOOLBAR_SPACE}px` : "0px",
+                  }}
+                >
+                  <NetworkListItem
+                    network={network}
+                    expanded={isExpanded(network.id)}
+                    onToggle={() => toggleExpanded(network.id)}
+                    activeTab={search.getActiveTab(network.id)}
+                    searchQuery={searchQuery}
+                    onSelectTab={(tab) => search.selectTab(network.id, tab)}
+                    getActiveOccurrence={(nodeKey) =>
+                      search.getActiveOccurrence(network.id, nodeKey)
+                    }
+                    getNodeRef={(nodeKey) =>
+                      search.getNodeRef(network.id, nodeKey)
+                    }
+                  />
+                </view>
+              </list-item>
+            ))}
+          </list>
+          {follow.showJump && (
+            <JumpToBottom
+              newCount={follow.newCount}
+              onTap={follow.jumpToBottom}
+            />
+          )}
+        </view>
       )}
+      <NetworkSearchBar
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        searchInputRef={search.searchInputRef}
+        totalMatches={search.totalMatches}
+        activeIndex={search.activeIndex}
+        goToMatch={search.goToMatch}
+        clearNetworks={clearNetworks}
+      />
     </view>
   );
 };

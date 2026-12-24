@@ -78,6 +78,7 @@ interface HighlightTextProps {
   activeOccurrence?: number | undefined;
   className?: string | undefined;
   style?: Record<string, unknown> | undefined;
+  singleLine?: boolean;
 }
 
 /**
@@ -92,26 +93,30 @@ export const HighlightText = ({
   activeOccurrence = -1,
   className,
   style,
+  singleLine = false,
 }: HighlightTextProps) => {
   const colors = useThemeColors();
   const segments = splitHighlight(text, query);
+  const maxLine = singleLine ? "1" : undefined;
 
   if (segments.length === 1 && !segments[0]?.match) {
     return (
-      <text className={className} style={style}>
+      <text className={className} style={style} text-maxline={maxLine}>
         {text}
       </text>
     );
   }
 
   return (
-    <text className={className} style={style}>
+    <text className={className} style={style} text-maxline={maxLine}>
       {segments.map((segment, index) => {
         if (!segment.match) return segment.text;
         const isActive = segment.occurrence === activeOccurrence;
         return (
+          // Nested text does not inherit the font size, so it repeats the size the callers use
           <text
             key={`hl-${index}`}
+            className={"t3"}
             style={{
               backgroundColor: isActive
                 ? colors.highlight.activeBg

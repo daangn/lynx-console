@@ -4,7 +4,8 @@ import { matchNode } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import { formatResponseBody } from "../utils/formatBody";
-import { HighlightText, textIncludes } from "./HighlightText";
+import { NetworkBody } from "./NetworkBody";
+import { NetworkTableRow } from "./NetworkTableRow";
 import "./NetworkPanel.css";
 import { Icon } from "../icons/Icon";
 
@@ -45,96 +46,11 @@ export const NetworkDetailSection = ({
     getNodeRef(matchNode.headerValue(section, name));
 
   const headerEntries = Object.entries(headers);
-  const headerHasMatch = headerEntries.some(
-    ([key, value]) =>
-      textIncludes(key, highlightQuery) || textIncludes(value, highlightQuery),
-  );
-  // 헤더는 기본 접힘. 검색 결과가 헤더에 있으면 자동으로 펼치고, 탭하면 수동 토글
-  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
-  // 검색어가 바뀌면 수동 상태를 초기화해 새 매치 여부를 자동으로 반영한다.
-  // effect 대신 렌더 단계에서 직접 리셋(추가 페인트·깜빡임 없음 — React 권장 패턴)
-  const [prevQuery, setPrevQuery] = useState(highlightQuery);
-  if (prevQuery !== highlightQuery) {
-    setPrevQuery(highlightQuery);
-    setManualOpen(null);
-  }
-  const headersOpen = manualOpen ?? headerHasMatch;
 
   return (
     <>
-      {/* Headers (토글) */}
-      <view className={"np-detailSection"}>
-        <view
-          className={"np-detailSectionHeader"}
-          bindtap={() => setManualOpen(!headersOpen)}
-        >
-          <Icon
-            name={headersOpen ? "chevronDown" : "chevronRight"}
-            color={colors.fg.neutralSubtle}
-            size={12}
-          />
-          <text
-            className={"t3"}
-            style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
-          >
-            Headers
-          </text>
-        </view>
-        {headersOpen &&
-          (headerEntries.length > 0 ? (
-            <view className={"np-table"}>
-              {headerEntries.map(([key, value]) => (
-                <view
-                  key={key}
-                  ref={rowRef(key)}
-                  className={"np-tableRow"}
-                  style={{ backgroundColor: colors.bg.neutralWeak }}
-                >
-                  <HighlightText
-                    text={key}
-                    query={highlightQuery}
-                    activeOccurrence={getActiveOccurrence(
-                      matchNode.headerKey(section, key),
-                    )}
-                    className={"np-tableKey t3"}
-                    style={{
-                      fontWeight: fontWeight.bold,
-                      color: colors.fg.neutralSubtle,
-                    }}
-                  />
-                  <HighlightText
-                    text={value}
-                    query={highlightQuery}
-                    activeOccurrence={getActiveOccurrence(
-                      matchNode.headerValue(section, key),
-                    )}
-                    className={"np-tableValue t3"}
-                    style={{
-                      fontWeight: fontWeight.regular,
-                      color: colors.fg.neutral,
-                    }}
-                  />
-                </view>
-              ))}
-            </view>
-          ) : (
-            <text
-              className={"np-emptyText t3"}
-              style={{
-                fontWeight: fontWeight.regular,
-                color: colors.fg.disabled,
-              }}
-            >
-              No headers
-            </text>
-          ))}
-      </view>
-
       {/* Body */}
-      <view
-        className={"np-detailSection"}
-        ref={getNodeRef(matchNode.body(section))}
-      >
+      <view ref={getNodeRef(matchNode.body(section))}>
         <view className={"np-detailSectionHeader"}>
           <text
             className={"np-detailSectionTitle t3"}
@@ -145,26 +61,32 @@ export const NetworkDetailSection = ({
           {body && (
             <view
               className={"np-logButton"}
-              style={{
-                backgroundColor: colors.bg.neutralWeak,
-                borderRadius: 4,
-              }}
+              style={{ backgroundColor: colors.bg.neutralWeak }}
               bindtap={() => {
                 console.log(`[lynx-console] ${section} body:`, body);
                 setShowLogConfirm(true);
                 setTimeout(() => setShowLogConfirm(false), 5000);
               }}
             >
+              <Icon
+                name="terminal"
+                color={
+                  showLogConfirm
+                    ? colors.palette.green600
+                    : colors.fg.neutralMuted
+                }
+                size={12}
+              />
               <text
-                className={"t3"}
+                className={"t1"}
                 style={{
                   color: showLogConfirm
                     ? colors.palette.green600
-                    : colors.fg.neutralSubtle,
-                  fontWeight: fontWeight.regular,
+                    : colors.fg.neutralMuted,
+                  fontWeight: fontWeight.medium,
                 }}
               >
-                {showLogConfirm ? "logged" : "log"}
+                {showLogConfirm ? "Printed" : "Print to console"}
               </text>
             </view>
           )}
@@ -182,17 +104,16 @@ export const NetworkDetailSection = ({
           </text>
         )}
         {body && (
-          <HighlightText
-            text={body}
-            query={highlightQuery}
-            activeOccurrence={getActiveOccurrence(matchNode.body(section))}
-            className={"np-bodyText t3"}
-            style={{
-              fontWeight: fontWeight.regular,
-              color: colors.fg.neutral,
-              backgroundColor: colors.bg.neutralWeak,
-            }}
-          />
+          <view
+            className={"np-dataBox"}
+            style={{ backgroundColor: colors.palette.gray100 }}
+          >
+            <NetworkBody
+              body={body}
+              searchQuery={highlightQuery}
+              activeOccurrence={getActiveOccurrence(matchNode.body(section))}
+            />
+          </view>
         )}
         {!error && !body && (
           <text
@@ -203,6 +124,50 @@ export const NetworkDetailSection = ({
             }}
           >
             No body
+          </text>
+        )}
+      </view>
+
+      {/* Headers */}
+      <view>
+        <view className={"np-detailSectionHeader"}>
+          <text
+            className={"t3"}
+            style={{ fontWeight: fontWeight.bold, color: colors.fg.neutral }}
+          >
+            Headers
+          </text>
+        </view>
+        {headerEntries.length > 0 ? (
+          <view
+            className={"np-dataBox np-table"}
+            style={{ backgroundColor: colors.palette.gray100 }}
+          >
+            {headerEntries.map(([key, value]) => (
+              <view key={key} ref={rowRef(key)}>
+                <NetworkTableRow
+                  name={key}
+                  value={value}
+                  searchQuery={highlightQuery}
+                  activeNameOccurrence={getActiveOccurrence(
+                    matchNode.headerKey(section, key),
+                  )}
+                  activeValueOccurrence={getActiveOccurrence(
+                    matchNode.headerValue(section, key),
+                  )}
+                />
+              </view>
+            ))}
+          </view>
+        ) : (
+          <text
+            className={"np-emptyText t3"}
+            style={{
+              fontWeight: fontWeight.regular,
+              color: colors.fg.disabled,
+            }}
+          >
+            No headers
           </text>
         )}
       </view>

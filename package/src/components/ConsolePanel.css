@@ -16,13 +16,26 @@
 }
 
 .cp-logContainer {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
+/* Only measures the panel width. No height, so it never blocks taps */
+.cp-toolbarRuler {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0;
+}
+
 /* Toolbar row right under the tabs. Log and Network share it, so chips and buttons sit at the same height on every tab */
 .cp-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: flex;
   flex-shrink: 0;
   flex-direction: row;
@@ -32,6 +45,10 @@
   min-height: 31px;
   margin-top: 4px;
   padding-bottom: 3px;
+}
+
+.cp-toolbar--fullWidth {
+  left: 0;
 }
 
 .cp-headerSpacer {
@@ -105,20 +122,34 @@
 }
 
 .cp-logItem {
-  padding: 8px;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
+  padding: 7px 8px;
+  border-radius: 8px;
 }
 
-.cp-logItemHeader {
+.cp-logItemRow {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  margin-bottom: 4px;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-.cp-logLevel {
-  margin-right: 8px;
+/* Same height as the text line (t3, 18px), so the icon is centered with the first line */
+.cp-logLevelIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 1.125rem;
+}
+
+/* t1 font size on the line height of the message (t3, 18px), so the two line up */
+.cp-logTime {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+}
+
+.cp-logTree {
+  margin-top: 4px;
 }
 
 .cp-toggleIndicator {
@@ -132,9 +163,12 @@
 
 .cp-logArgsContainer {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 8px;
+  column-gap: 8px;
+  row-gap: 2px;
 }
 
 /* Same height as the text line (t3, 18px), so the icon is vertically centered with the code */
@@ -156,19 +190,6 @@
   flex-direction: row;
   align-items: center;
   gap: 4px;
-}
-
-.cp-argObjectContent {
-  margin-top: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.cp-argObjectProperty {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
 }
 
 .cp-replInputRow {

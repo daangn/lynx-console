@@ -3,6 +3,7 @@ import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight, type ThemeColors } from "../styles/theme";
 import type { PerformanceEntryData } from "../types";
 import { extractFcpMetrics } from "../utils/extractFcp";
+import { formatTime } from "../utils/formatTime";
 import "./PerformancePanel.css";
 
 const formatDuration = (ms?: number): string => {
@@ -77,10 +78,7 @@ export const PerformanceListItem = ({
   const { totalFcp, lynxFcp, fcp } = fcpMetrics ?? {};
 
   return (
-    <view
-      className={"pp-item"}
-      style={{ borderBottomColor: colors.stroke.neutralWeak }}
-    >
+    <view className={"pp-item"}>
       <view className={"pp-itemHeader"} bindtap={onToggle}>
         <text
           className={"pp-entryType t2"}
@@ -107,7 +105,7 @@ export const PerformanceListItem = ({
             color: colors.fg.neutralSubtle,
           }}
         >
-          {new Date(perf.timestamp).toISOString()}
+          {formatTime(perf.timestamp)}
         </text>
       </view>
 

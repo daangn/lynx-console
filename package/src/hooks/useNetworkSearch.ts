@@ -12,6 +12,7 @@ import { formatNetworkResponseBody } from "../utils/formatBody";
 import { useScrollToActiveMatch } from "./useScrollToActiveMatch";
 
 export type NetworkTab = "general" | "request" | "response";
+export const DEFAULT_TAB: NetworkTab = "response";
 type Section = "request" | "response";
 
 // 렌더되는 개별 <text> 노드를 고유 식별하는 키 생성기.
@@ -97,15 +98,16 @@ export function useNetworkSearch(
         }
       };
 
-      addNode("general", matchNode.url, network.url);
-      addHeaders("request", network.requestHeaders);
-      addNode("request", matchNode.body("request"), network.requestBody);
-      addHeaders("response", network.responseHeaders);
+      // The URL sits above the tabs and shows in any of them
+      addNode(DEFAULT_TAB, matchNode.url, network.url);
       addNode(
         "response",
         matchNode.body("response"),
         formatNetworkResponseBody(network),
       );
+      addHeaders("response", network.responseHeaders);
+      addNode("request", matchNode.body("request"), network.requestBody);
+      addHeaders("request", network.requestHeaders);
     });
     return result;
   }, [networks, searchQuery]);
@@ -156,7 +158,7 @@ export function useNetworkSearch(
       tabOverrides[id] ??
       (activeMatch?.entryId === id ? activeMatch.tab : undefined) ??
       defaultTabByEntry.get(id) ??
-      "general",
+      DEFAULT_TAB,
     selectTab: (id: string, tab: NetworkTab): void =>
       setTabOverrides((prev) => ({ ...prev, [id]: tab })),
     // 이 항목/노드에서 현재 활성 매치의 등장 순번(아니면 -1)

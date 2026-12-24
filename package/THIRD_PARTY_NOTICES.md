@@ -6,7 +6,7 @@
 
 The icons in `src/icons/icons.generated.ts` are rasterized from [Lucide](https://lucide.dev) (`lucide-static` 1.94.0) by `scripts/build-icons.mjs`.
 
-Icons used: `arrow-down`, `chevron-down`, `chevron-right`, `chevron-up`, `corner-down-left`, `globe`, `list`, `rotate-cw`, `search`, `terminal`, `trash-2`, `x`, `zap`.
+Icons used: `arrow-down`, `chevron-down`, `chevron-right`, `chevron-up`, `circle-x`, `corner-down-left`, `globe`, `info`, `list`, `rotate-cw`, `search`, `terminal`, `trash-2`, `triangle-alert`, `x`, `zap`.
 
 ```
 ISC License
@@ -28,7 +28,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons derived from Feather
 
-Of the icons above, these are derived from the [Feather](https://feathericons.com) project and are under the MIT License: `arrow-down`, `chevron-down`, `chevron-right`, `chevron-up`, `corner-down-left`, `search`, `terminal`, `trash-2`, `x`.
+Of the icons above, these are derived from the [Feather](https://feathericons.com) project and are under the MIT License: `arrow-down`, `chevron-down`, `chevron-right`, `chevron-up`, `circle-x`, `corner-down-left`, `info`, `search`, `terminal`, `trash-2`, `triangle-alert`, `x`.
 
 ```
 The MIT License (MIT)

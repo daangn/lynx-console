@@ -1,4 +1,5 @@
 .np-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -35,10 +36,6 @@
   border-radius: 999px;
 }
 
-.np-list {
-  flex: 1;
-}
-
 .np-placeholder {
   display: flex;
   flex: 1;
@@ -46,117 +43,134 @@
   justify-content: center;
 }
 
-.np-item {
-  padding: 8px;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-}
-
-.np-itemHeader {
+.np-itemRow {
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-bottom: 4px;
-  gap: 8px;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 8px;
 }
 
 .np-method {
-  padding: 0 4px;
-  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Status codes are always three digits, so they lead the row and line up */
+.np-statusCode {
+  flex-shrink: 0;
+  min-width: 24px;
+}
+
+.np-path {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.np-duration {
+  flex-shrink: 0;
+}
+
+.np-time {
+  flex-shrink: 0;
+}
+
+.np-detailsContainer {
+  padding: 2px 8px 10px 8px;
 }
 
 .np-url {
   word-break: break-all;
-  margin-bottom: 4px;
-}
-
-.np-path {
-  word-break: break-all;
-  white-space: pre-wrap;
-  overflow: visible;
-  margin-bottom: 4px;
-}
-
-.np-detailsContainer {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top-width: 1px;
-  border-top-style: solid;
 }
 
 .np-tabs {
   display: flex;
   flex-direction: row;
   gap: 4px;
-  padding-bottom: 6px;
+  margin-top: 8px;
 }
 
 .np-tab {
-  padding: 4px 8px;
-  border-radius: 4px;
-  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 999px;
 }
 
 .np-tabContent {
-  padding-top: 8px;
-}
-
-.np-detailSection {
-  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
 }
 
 .np-detailSectionHeader {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
   gap: 4px;
-  margin-bottom: 8px;
+  min-height: 24px;
+  margin-bottom: 4px;
+}
+
+.np-detailSectionTitle {
+  flex: 1;
+}
+
+.np-dataBox {
+  padding: 10px 12px;
+  border-radius: 8px;
 }
 
 .np-table {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .np-tableRow {
   display: flex;
   flex-direction: row;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: 2px;
+  gap: 12px;
 }
 
 .np-tableKey {
-  min-width: 70px;
   flex-shrink: 0;
+  width: 110px;
+  word-break: break-all;
 }
 
 .np-tableValue {
-  word-break: break-all;
   flex: 1;
+  min-width: 0;
+  word-break: break-all;
 }
 
 .np-bodyText {
-  padding: 8px;
-  border-radius: 4px;
   word-break: break-all;
   white-space: pre-wrap;
 }
 
+.np-showMore {
+  padding: 6px 0;
+}
+
 .np-errorText {
   padding: 8px;
-  border-radius: 4px;
+  border-radius: 8px;
   word-break: break-all;
 }
 
 .np-emptyText {
-  text-align: center;
-  padding: 16px 0;
+  padding: 4px 0;
 }
 
 .np-logButton {
-  padding: 2px 6px;
-  border-radius: 4px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
 }

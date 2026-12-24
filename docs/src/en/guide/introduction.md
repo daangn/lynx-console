@@ -10,7 +10,7 @@ Read console logs, `fetch` traffic, and performance metrics on a real device, wi
 
 ## What you get
 
-- **Console** — `console.log`, `console.warn`, `console.error` output, with level filters,
+- **Console** — `console.log`, `console.debug`, `console.warn`, `console.error` output, with level filters,
   keyword search, and a REPL.
 - **Main thread console** — logs from `'main thread'` functions are captured too.
 - **Network** — every `fetch` request with its method, status, headers, request body, and response.

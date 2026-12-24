@@ -46,7 +46,7 @@ Imported from `lynx-console/setup`, called at your app's entry point.
 
 | Function | Description |
 | --- | --- |
-| `initLogMonitor(options?)` | Captures `console.log`, `console.error`, and friends. |
+| `initLogMonitor(options?)` | Captures `console.log`, `info`, `debug`, `warn` and `error`. |
 | `initMainThreadConsole()` | Captures console output from the main thread. Requires `initLogMonitor()` first. |
 | `initNetworkMonitor(options?)` | Intercepts and records `fetch` requests. |
 | `initPerformanceMonitor()` | Collects performance metrics. |

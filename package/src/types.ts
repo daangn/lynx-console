@@ -36,7 +36,7 @@ export interface NetworkMonitorOptions {
 
 // 추후 Lynx에서 지원하는 Console API를 추가적으로 지원 예정
 // https://lynxjs.org/api/lynx-api/global.html
-export type LogLevel = "log" | "warn" | "error" | "info";
+export type LogLevel = "log" | "warn" | "error" | "info" | "debug";
 
 // 모니터가 직접 넣은 로그의 출처예요. 사용자의 console 호출은 비어 있어요
 export type LogSource = "network" | "performance";
@@ -106,6 +106,7 @@ declare global {
           warn: (...args: unknown[]) => void;
           error: (...args: unknown[]) => void;
           info: (...args: unknown[]) => void;
+          debug: (...args: unknown[]) => void;
         };
 
         // Monitor states

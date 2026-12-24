@@ -50,7 +50,7 @@ export const NetworkDetailSection = ({
   return (
     <>
       {/* Body */}
-      <view ref={getNodeRef(matchNode.body(section))}>
+      <view>
         <view className={"np-detailSectionHeader"}>
           <text
             className={"np-detailSectionTitle t3"}
@@ -112,6 +112,7 @@ export const NetworkDetailSection = ({
               body={body}
               searchQuery={highlightQuery}
               activeOccurrence={getActiveOccurrence(matchNode.body(section))}
+              activeRef={getNodeRef(matchNode.body(section))}
             />
           </view>
         )}

@@ -14,6 +14,11 @@ export interface ValueChild {
   raw?: boolean;
 }
 
+// Opening a huge array must not create thousands of rows at once
+export const PAGE_SIZE = 50;
+// A leaf longer than this is cut until it is opened
+export const LONG_TEXT = 300;
+
 const PREVIEW_ITEMS = 5;
 const PREVIEW_STRING_LENGTH = 24;
 
@@ -249,4 +254,64 @@ export const getChildren = (
     });
   }
   return children;
+};
+
+export interface SearchRow {
+  // Lowercased label and text of one row of the tree
+  text: string;
+  // Tree key of the row, relative to the root
+  path: string;
+  // Tree keys that have to be open for the row to show, relative to the root.
+  // Reused while walking, so copy it to keep it
+  open: string[];
+}
+
+const MAX_SEARCH_ROWS = 5000;
+const MAX_SEARCH_DEPTH = 20;
+
+/**
+ * Visits every row an opened tree could show, until `visit` returns true.
+ * Nothing is kept afterwards. Bounded, so a huge or circular value stays cheap.
+ */
+export const walkSearchRows = (
+  root: object,
+  visit: (row: SearchRow) => boolean,
+): void => {
+  let count = 0;
+  const seen = new Set<object>([root]);
+  const open = [""];
+
+  const walk = (value: object, path: string, depth: number): boolean => {
+    const children = getChildren(value, MAX_SEARCH_ROWS - count);
+    for (let position = 0; position < children.length; position++) {
+      if (count >= MAX_SEARCH_ROWS) return false;
+      count++;
+      const child = children[position] as ValueChild;
+      const childPath = `${path}/${child.id}`;
+      const base = open.length;
+      // Rows past the first page sit behind "Show more"
+      for (let page = PAGE_SIZE; page <= position; page += PAGE_SIZE) {
+        open.push(`${path}#${page}`);
+      }
+      const nested = isExpandable(child.value) ? child.value : undefined;
+      const leaf = nested
+        ? ""
+        : child.raw
+          ? String(child.value)
+          : formatLeaf(child.value).text;
+      // A long leaf is cut until it is opened
+      if (leaf.length > LONG_TEXT) open.push(childPath);
+      const text = `${child.label ?? ""}\n${leaf}`.toLowerCase();
+      if (visit({ text, path: childPath, open })) return true;
+      if (nested && depth < MAX_SEARCH_DEPTH && !seen.has(nested)) {
+        seen.add(nested);
+        open.push(childPath);
+        if (walk(nested, childPath, depth + 1)) return true;
+      }
+      open.length = base;
+    }
+    return false;
+  };
+
+  walk(root, "", 0);
 };

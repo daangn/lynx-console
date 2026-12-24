@@ -46,7 +46,7 @@ description: props、console handle 和监视器初始化函数。
 
 | 函数 | 说明 |
 | --- | --- |
-| `initLogMonitor(options?)` | 捕获 `console.log`、`console.error` 等输出。 |
+| `initLogMonitor(options?)` | 捕获 `console.log`、`info`、`debug`、`warn`、`error` 的输出。 |
 | `initMainThreadConsole()` | 捕获主线程的控制台输出。需要先调用 `initLogMonitor()`。 |
 | `initNetworkMonitor(options?)` | 拦截并记录 `fetch` 请求。 |
 | `initPerformanceMonitor()` | 收集性能指标。 |

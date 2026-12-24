@@ -46,7 +46,7 @@ description: props, handle, 모니터 초기화 함수예요.
 
 | 함수 | 설명 |
 | --- | --- |
-| `initLogMonitor(options?)` | `console.log`, `console.error` 등을 캡처해요. |
+| `initLogMonitor(options?)` | `console.log`, `info`, `debug`, `warn`, `error`를 캡처해요. |
 | `initMainThreadConsole()` | 메인 스레드의 콘솔 출력을 캡처해요. `initLogMonitor()`가 먼저 필요해요. |
 | `initNetworkMonitor(options?)` | `fetch` 요청을 가로채서 기록해요. |
 | `initPerformanceMonitor()` | 성능 지표를 수집해요. |

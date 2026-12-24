@@ -1,5 +1,6 @@
 import { useEffect, useState } from "@lynx-js/react";
 import type { PerformanceEntryData } from "../types";
+import { createBatcher } from "../utils/createBatcher";
 
 export const usePerformance = () => {
   const [performances, setPerformances] = useState<PerformanceEntryData[]>([]);
@@ -16,13 +17,16 @@ export const usePerformance = () => {
 
     setPerformances([...(state.performances ?? [])]);
 
-    const updatePerformances = (_entry: PerformanceEntryData) => {
+    const batcher = createBatcher(() => {
       setPerformances([...(state.performances ?? [])]);
+    });
+
+    const unsubscribe = state.subscribePerformance?.(batcher.schedule);
+
+    return () => {
+      batcher.cancel();
+      unsubscribe?.();
     };
-
-    const unsubscribe = state.subscribePerformance?.(updatePerformances);
-
-    return unsubscribe;
   }, []);
 
   const clearPerformances = () => {

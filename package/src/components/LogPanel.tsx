@@ -6,10 +6,11 @@ import {
   useState,
 } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { LogEntry, LogLevel } from "../types";
-import { matchesSearchQuery } from "../utils/logSearch";
+import { createSearchFilter } from "../utils/logSearch";
 import "./ConsolePanel.css";
 import { Icon } from "../icons/Icon";
 import { Chips } from "./Chips";
@@ -21,7 +22,10 @@ import {
 import { LogList } from "./LogList";
 import { SearchField } from "./SearchField";
 
-export const LOG_LEVELS: LogLevel[] = ["log", "info", "warn", "error"];
+export const LOG_LEVELS: LogLevel[] = ["log", "info", "debug", "warn", "error"];
+
+// How long the typing has to pause before the list is searched
+const SEARCH_DELAY = 150;
 
 interface LevelFilter {
   enabled: Set<LogLevel>;
@@ -73,6 +77,7 @@ export const LogPanel = ({
     const counts: Record<LogLevel, number> = {
       log: 0,
       info: 0,
+      debug: 0,
       warn: 0,
       error: 0,
     };
@@ -84,9 +89,15 @@ export const LogPanel = ({
     return counts;
   }, [allEntries]);
 
+  // Searching reads every logged object, so wait until the typing pauses
+  const filterQuery = useDebouncedValue(searchQuery, SEARCH_DELAY);
+  const searchFilter = useMemo(
+    () => createSearchFilter(filterQuery),
+    [filterQuery],
+  );
   const visibleLogs = useMemo(
-    () => logs.filter((log) => matchesSearchQuery(log, searchQuery)),
-    [logs, searchQuery],
+    () => logs.filter(searchFilter),
+    [logs, searchFilter],
   );
 
   // The toolbar is only as wide as its buttons, so the open width comes from the panel.
@@ -103,7 +114,7 @@ export const LogPanel = ({
           totalCount === 0 ? emptyText : "No logs match the current filter."
         }
         renderEntry={renderEntry}
-        searchQuery={searchQuery}
+        searchQuery={filterQuery}
       />
       <FloatingToolbar
         onWidthChange={setHeaderWidth}

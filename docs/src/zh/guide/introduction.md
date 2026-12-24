@@ -10,7 +10,7 @@ description: lynx-console 是什么、能看到什么、能跑在哪里。
 
 ## 功能一览
 
-- **控制台** — `console.log`、`console.warn`、`console.error` 的输出，支持级别过滤、
+- **控制台** — `console.log`、`console.debug`、`console.warn`、`console.error` 的输出，支持级别过滤、
   关键字搜索和 REPL。
 - **主线程控制台** — `'main thread'` 函数里的日志同样会被捕获。
 - **网络** — 每一个 `fetch` 请求的方法、状态码、请求头、请求体和响应。

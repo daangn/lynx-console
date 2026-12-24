@@ -66,8 +66,8 @@ export const SearchField = ({
   const open = () => {
     if (isOpen) return;
     setOpened(true);
-    inputRef.current?.invoke({ method: "focus" }).exec();
-    // Android cannot focus a zero-width input, so focus once more after it starts expanding
+    // Android cannot focus a zero-width input, so this one may fail and the retry below takes over
+    inputRef.current?.invoke({ method: "focus", fail: () => {} }).exec();
     cancelFocusRetry();
     focusTimerRef.current = setTimeout(() => {
       focusTimerRef.current = null;

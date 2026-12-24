@@ -1,3 +1,5 @@
+import type { RefObject } from "@lynx-js/react";
+import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 
@@ -11,7 +13,7 @@ interface HighlightSegment {
 // query가 등장하는 시작 인덱스들을 대소문자 구분 없이 반환한다.
 // 강조(splitHighlight)와 카운트(countOccurrences)가 같은 매치 정의를
 // 공유하도록 하는 단일 출처. 한쪽만 바뀌어 어긋나는 일을 막는다.
-function matchIndices(text: string, query: string): number[] {
+export function matchIndices(text: string, query: string): number[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const lower = text.toLowerCase();
@@ -79,6 +81,7 @@ interface HighlightTextProps {
   className?: string | undefined;
   style?: Record<string, unknown> | undefined;
   singleLine?: boolean;
+  textRef?: RefObject<NodesRef> | undefined;
 }
 
 /**
@@ -94,6 +97,7 @@ export const HighlightText = ({
   className,
   style,
   singleLine = false,
+  textRef,
 }: HighlightTextProps) => {
   const colors = useThemeColors();
   const segments = splitHighlight(text, query);
@@ -101,14 +105,24 @@ export const HighlightText = ({
 
   if (segments.length === 1 && !segments[0]?.match) {
     return (
-      <text className={className} style={style} text-maxline={maxLine}>
+      <text
+        ref={textRef}
+        className={className}
+        style={style}
+        text-maxline={maxLine}
+      >
         {text}
       </text>
     );
   }
 
   return (
-    <text className={className} style={style} text-maxline={maxLine}>
+    <text
+      ref={textRef}
+      className={className}
+      style={style}
+      text-maxline={maxLine}
+    >
       {segments.map((segment, index) => {
         if (!segment.match) return segment.text;
         const isActive = segment.occurrence === activeOccurrence;

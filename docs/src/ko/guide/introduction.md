@@ -10,7 +10,7 @@ description: lynx-console 이 무엇인지, 무엇을 보여주는지, 어디서
 
 ## 뭘 볼 수 있나
 
-- **콘솔** — `console.log`, `console.warn`, `console.error` 출력이요. 레벨 필터, 키워드 검색,
+- **콘솔** — `console.log`, `console.debug`, `console.warn`, `console.error` 출력이요. 레벨 필터, 키워드 검색,
   REPL 을 지원해요.
 - **메인 스레드 콘솔** — `'main thread'` 함수에서 찍은 로그도 같이 잡아요.
 - **네트워크** — `fetch` 요청의 메서드, 상태 코드, 헤더, 요청 바디, 응답이요.

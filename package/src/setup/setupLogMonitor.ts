@@ -5,7 +5,7 @@ import type { LogEntry, LogLevel, LogMonitorOptions } from "../types";
 
 type LogListener = (entry: LogEntry) => void;
 
-const LOG_METHODS: LogLevel[] = ["log", "warn", "error", "info"];
+const LOG_METHODS: LogLevel[] = ["log", "warn", "error", "info", "debug"];
 const LOG_ID_PREFIX = "background-thread";
 
 // web lynx-core가 미구현 API 호출 시 찍는 "NYI: ..." 노이즈 로그인지 확인해요
@@ -59,11 +59,17 @@ export const initLogMonitor = (options?: LogMonitorOptions) => {
   }
 
   const originalConsole = globalThis.console;
+  const log = originalConsole.log.bind(originalConsole);
   lynxConsole.originalConsole = {
-    log: originalConsole.log.bind(originalConsole),
+    log,
     warn: originalConsole.warn.bind(originalConsole),
     error: originalConsole.error.bind(originalConsole),
     info: originalConsole.info.bind(originalConsole),
+    // A runtime without console.debug still gets the entry; the native output falls back to log
+    debug:
+      typeof originalConsole.debug === "function"
+        ? originalConsole.debug.bind(originalConsole)
+        : log,
   };
 
   state.logs = [];

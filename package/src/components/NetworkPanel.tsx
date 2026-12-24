@@ -1,4 +1,10 @@
-import { useState } from "@lynx-js/react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useState,
+} from "@lynx-js/react";
+import type { NodesRef } from "@lynx-js/types";
 import { useFollowBottom } from "../hooks/useFollowBottom";
 import { useNetworkSearch } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
@@ -9,6 +15,73 @@ import { JumpToBottom } from "./JumpToBottom";
 import { NetworkListItem } from "./NetworkListItem";
 import "./NetworkPanel.css";
 import { NetworkSearchBar } from "./NetworkSearchBar";
+import { NetworkWaterfall } from "./NetworkWaterfall";
+
+// Kept while the app runs, so reopening the console shows the same view
+let savedChartOn = false;
+
+interface NetworkListProps {
+  networks: NetworkEntry[];
+  listRef: RefObject<NodesRef>;
+  searchQuery: string;
+  selectedId: string | null;
+  renderItem: (network: NetworkEntry) => ReactNode;
+}
+
+const NetworkList = ({
+  networks,
+  listRef,
+  searchQuery,
+  selectedId,
+  renderItem,
+}: NetworkListProps) => {
+  // An open request or a search result must stay in place when new requests arrive
+  const follow = useFollowBottom({
+    listRef,
+    items: networks,
+    paused:
+      networks.some((network) => network.id === selectedId) ||
+      searchQuery.trim().length > 0,
+  });
+  // Starts at the open request, such as one opened in the chart. The row before it
+  // goes first, so the toolbar does not cover it
+  const [startIndex] = useState(
+    () => networks.findIndex((network) => network.id === selectedId) - 1,
+  );
+
+  return (
+    <view
+      className={"cp-logListWrapper"}
+      bindlayoutchange={(e) => follow.onListHeightChange(e.detail.height)}
+    >
+      <list
+        ref={listRef}
+        scroll-orientation="vertical"
+        className={"cp-logList"}
+        {...follow.listProps}
+        {...(startIndex > 0 && { "initial-scroll-index": startIndex })}
+      >
+        {networks.map((network, index) => (
+          <list-item key={network.id} item-key={network.id}>
+            <view
+              {...(index === networks.length - 1 && {
+                ref: follow.lastItemRef,
+              })}
+              style={{
+                paddingTop: index === 0 ? `${TOOLBAR_SPACE}px` : "0px",
+              }}
+            >
+              {renderItem(network)}
+            </view>
+          </list-item>
+        ))}
+      </list>
+      {follow.showJump && (
+        <JumpToBottom newCount={follow.newCount} onTap={follow.jumpToBottom} />
+      )}
+    </view>
+  );
+};
 
 interface NetworkPanelProps {
   networks: NetworkEntry[];
@@ -29,15 +102,13 @@ export const NetworkPanel = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // 매치로 자동 펼쳐졌지만 사용자가 직접 접은 항목들(자동 펼침을 무시)
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
+  const [chartOn, setChartOn] = useState(savedChartOn);
+  useEffect(() => {
+    savedChartOn = chartOn;
+  }, [chartOn]);
   const search = useNetworkSearch(networks, searchQuery);
-  // An open request or a search result must stay in place when new requests arrive
-  const follow = useFollowBottom({
-    listRef: search.listRef,
-    items: networks,
-    paused:
-      networks.some((network) => network.id === selectedId) ||
-      searchQuery.trim().length > 0,
-  });
+  const searching = searchQuery.trim().length > 0;
+  const showChart = chartOn && !searching;
 
   const isExpanded = (id: string): boolean => {
     if (collapsedIds.has(id)) return false;
@@ -63,6 +134,21 @@ export const NetworkPanel = ({
     }
   };
 
+  const renderItem = (network: NetworkEntry) => (
+    <NetworkListItem
+      network={network}
+      expanded={isExpanded(network.id)}
+      onToggle={() => toggleExpanded(network.id)}
+      activeTab={search.getActiveTab(network.id)}
+      searchQuery={searchQuery}
+      onSelectTab={(tab) => search.selectTab(network.id, tab)}
+      getActiveOccurrence={(nodeKey) =>
+        search.getActiveOccurrence(network.id, nodeKey)
+      }
+      getNodeRef={(nodeKey) => search.getNodeRef(network.id, nodeKey)}
+    />
+  );
+
   return (
     <view className={"np-container"}>
       {networks.length === 0 ? (
@@ -77,52 +163,21 @@ export const NetworkPanel = ({
             No network requests yet
           </text>
         </view>
+      ) : showChart ? (
+        <NetworkWaterfall
+          networks={networks}
+          selectedId={selectedId}
+          onSelect={toggleExpanded}
+          renderItem={renderItem}
+        />
       ) : (
-        <view
-          className={"cp-logListWrapper"}
-          bindlayoutchange={(e) => follow.onListHeightChange(e.detail.height)}
-        >
-          <list
-            ref={search.listRef}
-            scroll-orientation="vertical"
-            className={"cp-logList"}
-            {...follow.listProps}
-          >
-            {networks.map((network, index) => (
-              <list-item key={network.id} item-key={network.id}>
-                <view
-                  {...(index === networks.length - 1 && {
-                    ref: follow.lastItemRef,
-                  })}
-                  style={{
-                    paddingTop: index === 0 ? `${TOOLBAR_SPACE}px` : "0px",
-                  }}
-                >
-                  <NetworkListItem
-                    network={network}
-                    expanded={isExpanded(network.id)}
-                    onToggle={() => toggleExpanded(network.id)}
-                    activeTab={search.getActiveTab(network.id)}
-                    searchQuery={searchQuery}
-                    onSelectTab={(tab) => search.selectTab(network.id, tab)}
-                    getActiveOccurrence={(nodeKey) =>
-                      search.getActiveOccurrence(network.id, nodeKey)
-                    }
-                    getNodeRef={(nodeKey) =>
-                      search.getNodeRef(network.id, nodeKey)
-                    }
-                  />
-                </view>
-              </list-item>
-            ))}
-          </list>
-          {follow.showJump && (
-            <JumpToBottom
-              newCount={follow.newCount}
-              onTap={follow.jumpToBottom}
-            />
-          )}
-        </view>
+        <NetworkList
+          networks={networks}
+          listRef={search.listRef}
+          searchQuery={searchQuery}
+          selectedId={selectedId}
+          renderItem={renderItem}
+        />
       )}
       <NetworkSearchBar
         searchQuery={searchQuery}
@@ -132,6 +187,10 @@ export const NetworkPanel = ({
         activeIndex={search.activeIndex}
         goToMatch={search.goToMatch}
         clearNetworks={clearNetworks}
+        showChart={showChart}
+        toggleChart={() => {
+          if (!searching) setChartOn((on) => !on);
+        }}
       />
     </view>
   );

@@ -150,7 +150,7 @@ function App() {
 ### Filtering with tabs
 
 Only one tab at the top of the console is selected at a time. `All` shows everything, and tapping another tab switches to it. The selected tab shows how many entries it holds, like `Log (12)`.
-With `Log` selected, level chips (`LOG` `INFO` `WARN` `ERROR`) appear; with `Network` selected the body switches to the network-only view with match navigation.
+With `Log` selected, level chips (`LOG` `INFO` `WARN` `ERROR`) appear; with `Network` selected the body switches to the network-only view with match navigation. The chart button there shows the requests of the first 3 seconds as a waterfall, so slow and sequential (blue) requests stand out.
 Tap the magnifier to open the search field. It looks at the printed text as well as the URL, headers and body of each network request, and a matched network row is expanded on the section that matched.
 While you scroll up to read, the list stops following new logs and shows an arrow button with the number of logs that piled up (`3 new`).
 Code you run from the input at the bottom is logged before its result.

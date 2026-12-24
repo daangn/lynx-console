@@ -26,32 +26,21 @@ export function getMethodColor(colors: ThemeColors, method: string): string {
   }
 }
 
+export const isFailed = (network: NetworkEntry): boolean =>
+  network.status === "error" || (network.statusCode ?? 0) >= 400;
+
+// Only failures get a color, so they stand out
 export function getStatusCodeColor(
   colors: ThemeColors,
-  variant: "success" | "error" | "pending",
+  network: NetworkEntry,
 ): string {
-  switch (variant) {
-    case "success":
-      return colors.palette.green600;
-    case "error":
-      return colors.palette.red600;
-    case "pending":
-      return colors.fg.neutralSubtle;
-  }
+  return isFailed(network) ? colors.palette.red600 : colors.fg.neutralSubtle;
 }
 
-export function getStatusCodeVariant(
-  status: string,
-  statusCode?: number,
-): "success" | "error" | "pending" {
-  if (status === "pending") return "pending";
-  if (status === "error") return "error";
-  if (statusCode && statusCode >= 200 && statusCode < 300) return "success";
-  return "error";
-}
+const SLOW_DURATION = 1000;
 
-const isFailed = (network: NetworkEntry): boolean =>
-  network.status === "error" || (network.statusCode ?? 0) >= 400;
+export const isSlow = (network: NetworkEntry): boolean =>
+  (network.duration ?? 0) >= SLOW_DURATION;
 
 export function getItemBg(
   colors: ThemeColors,
@@ -76,6 +65,23 @@ export function formatDuration(duration?: number): string {
   if (!duration) return "-";
   if (duration < 1000) return `${duration}ms`;
   return `${(duration / 1000).toFixed(2)}s`;
+}
+
+const SHORT_PATH_LENGTH = 18;
+
+/** End of the path, which tells requests to the same API apart */
+export function getShortPath(url: string): string {
+  const [path = "", ...query] = extractPath(url).split("?");
+  const segments = path.split("/").filter(Boolean);
+  let short = "";
+  while (segments.length > 0) {
+    const next = `/${segments[segments.length - 1]}${short}`;
+    if (short && next.length > SHORT_PATH_LENGTH) break;
+    short = next;
+    segments.pop();
+  }
+  const search = query.length > 0 ? `?${query.join("?")}` : "";
+  return `${segments.length > 0 ? "…" : ""}${short || "/"}${search}`;
 }
 
 /** Path and query without the origin. The full URL shows in the opened detail */

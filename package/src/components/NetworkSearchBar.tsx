@@ -7,6 +7,7 @@ import { Icon } from "../icons/Icon";
 import {
   FloatingToolbar,
   getButtonShadow,
+  TOOLBAR_BUTTON_WIDTH,
   TOOLBAR_TRAILING_WIDTH,
 } from "./FloatingToolbar";
 import { SearchField } from "./SearchField";
@@ -19,6 +20,8 @@ interface NetworkSearchBarProps {
   activeIndex: number;
   goToMatch: (delta: number) => void;
   clearNetworks: () => void;
+  showChart: boolean;
+  toggleChart: () => void;
 }
 
 export const NetworkSearchBar = ({
@@ -29,19 +32,47 @@ export const NetworkSearchBar = ({
   activeIndex,
   goToMatch,
   clearNetworks,
+  showChart,
+  toggleChart,
 }: NetworkSearchBarProps) => {
   const colors = useThemeColors();
   const [panelWidth, setPanelWidth] = useState(0);
 
   return (
     <FloatingToolbar onWidthChange={setPanelWidth}>
+      <view
+        className={"np-clearButton np-chartButton"}
+        style={{
+          backgroundColor: showChart
+            ? colors.fg.neutral
+            : colors.bg.neutralWeak,
+          // It sits above the search button's shadow, so its own must not reach that button
+          boxShadow: getButtonShadow(colors.bg.layerFloating, 4),
+        }}
+        bindtap={toggleChart}
+      >
+        <Icon
+          name="chart"
+          color={
+            showChart
+              ? colors.bg.layerFloating
+              : // Search results show in the list, so the chart waits until the search ends
+                searchQuery.trim()
+                ? colors.fg.disabled
+                : colors.fg.neutralMuted
+          }
+          size={16}
+        />
+      </view>
       <SearchField
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         inputRef={searchInputRef}
         placeholder="Search url, request & response..."
         openWidth={
-          panelWidth > 0 ? panelWidth - TOOLBAR_TRAILING_WIDTH : undefined
+          panelWidth > 0
+            ? panelWidth - TOOLBAR_TRAILING_WIDTH - TOOLBAR_BUTTON_WIDTH
+            : undefined
         }
         onConfirm={() => goToMatch(1)}
         trailing={

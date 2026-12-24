@@ -12,8 +12,8 @@ import {
   getMethodColor,
   getPathColor,
   getStatusCodeColor,
-  getStatusCodeVariant,
   getStatusText,
+  isSlow,
   TABS,
 } from "../utils/networkFormat";
 import { toCurl } from "../utils/toCurl";
@@ -59,10 +59,7 @@ export const NetworkListItem = ({
           className={"np-statusCode t3"}
           style={{
             fontWeight: fontWeight.regular,
-            color: getStatusCodeColor(
-              colors,
-              getStatusCodeVariant(network.status, network.statusCode),
-            ),
+            color: getStatusCodeColor(colors, network),
           }}
         >
           {getStatusText(network)}
@@ -89,8 +86,10 @@ export const NetworkListItem = ({
         <text
           className={"np-duration t1"}
           style={{
-            fontWeight: fontWeight.regular,
-            color: colors.fg.neutralSubtle,
+            fontWeight: isSlow(network) ? fontWeight.bold : fontWeight.regular,
+            color: isSlow(network)
+              ? getPathColor(colors, network)
+              : colors.fg.neutralSubtle,
           }}
         >
           {formatDuration(network.duration)}

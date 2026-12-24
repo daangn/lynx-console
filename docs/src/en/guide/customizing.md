@@ -13,7 +13,7 @@ entries it holds, like `Log (12)`.
 - `All` shows everything. It is selected when the console first opens.
 - Tap another tab to switch to it right away.
 - With `Log` selected, level chips (`LOG` `INFO` `WARN` `ERROR`) appear on the left. Tap a chip to hide or show that level.
-- With `Network` selected, the body switches to the network-only view with match navigation.
+- With `Network` selected, the body switches to the network-only view with match navigation. The chart button there shows the requests of the first 3 seconds as a waterfall, so slow and sequential (blue) requests stand out.
 - When the tabs don't fit, the tab bar scrolls sideways.
 
 Tap the magnifier to open the search field. It looks at the printed text as well as the URL, headers and body of each

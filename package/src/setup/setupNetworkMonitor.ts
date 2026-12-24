@@ -110,6 +110,7 @@ const addNetworkEntry = (entry: NetworkEntry): void => {
     return;
   }
 
+  if (state.networks.length === 0) state.networksStartTime = entry.startTime;
   const evicted = pushCapped(
     state.networks,
     entry,

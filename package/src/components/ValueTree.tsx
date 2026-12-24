@@ -33,11 +33,11 @@ const getToneColor = (colors: ThemeColors, tone: ValueTone): string => {
   switch (tone) {
     case "key":
     case "muted":
-      return colors.fg.neutralSubtle;
+      return colors.fg.subtle;
     case "number":
       return colors.palette.blue600;
     case "default":
-      return colors.fg.neutral;
+      return colors.fg.default;
   }
 };
 
@@ -59,7 +59,7 @@ export const ValueText = ({
         singleLine ? "vt-text s-grow vt-text--single t3" : "vt-text s-grow t3"
       }
       text-maxline={singleLine ? "1" : undefined}
-      style={textStyle(colors.fg.neutral)}
+      style={textStyle(colors.fg.default)}
     >
       {segments.flatMap((segment, index) =>
         splitHighlight(segment.text, searchQuery).map((part, partIndex) => (
@@ -157,7 +157,7 @@ export const ValueTree = ({
           {gutter && <view className={"vt-arrow s-center"} />}
           <text
             className={"vt-text s-grow t3"}
-            style={textStyle(colors.fg.neutralMuted, fontWeight.medium)}
+            style={textStyle(colors.fg.muted, fontWeight.medium)}
           >
             {`Show more (${total - limit})`}
           </text>
@@ -223,7 +223,7 @@ const ValueNode = ({
             {canToggle && (
               <Icon
                 name={open ? "chevronDown" : "chevronRight"}
-                color={colors.fg.neutralSubtle}
+                color={colors.fg.subtle}
                 size={12}
               />
             )}

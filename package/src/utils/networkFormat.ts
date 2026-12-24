@@ -22,7 +22,7 @@ export function getMethodColor(colors: ThemeColors, method: string): string {
     case "DELETE":
       return colors.palette.red600;
     default:
-      return colors.fg.neutral;
+      return colors.fg.default;
   }
 }
 
@@ -34,7 +34,7 @@ export function getStatusCodeColor(
   colors: ThemeColors,
   network: NetworkEntry,
 ): string {
-  return isFailed(network) ? colors.palette.red600 : colors.fg.neutralSubtle;
+  return isFailed(network) ? colors.palette.red600 : colors.fg.subtle;
 }
 
 const SLOW_DURATION = 1000;
@@ -53,7 +53,7 @@ export function getPathColor(
   colors: ThemeColors,
   network: NetworkEntry,
 ): string {
-  return isFailed(network) ? colors.palette.red900 : colors.fg.neutral;
+  return isFailed(network) ? colors.palette.red900 : colors.fg.default;
 }
 
 export function getStatusText(network: NetworkEntry): string {

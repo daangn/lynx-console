@@ -85,7 +85,7 @@ export const NetworkBody = ({
               activeOccurrence={part.occurrence}
               textRef={part.key === "line" ? activeRef : undefined}
               className={"np-bodyText t3"}
-              style={textStyle(colors.fg.neutral)}
+              style={textStyle(colors.fg.default)}
             />
           ),
       )}
@@ -93,7 +93,7 @@ export const NetworkBody = ({
         <view className={"np-showMore"} bindtap={() => setShowAll(true)}>
           <text
             className={"t3"}
-            style={textStyle(colors.fg.neutralMuted, fontWeight.medium)}
+            style={textStyle(colors.fg.muted, fontWeight.medium)}
           >
             Show more
           </text>

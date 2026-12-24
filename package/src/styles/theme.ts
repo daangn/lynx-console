@@ -13,27 +13,26 @@ const lightColors = {
     red100: "#fdf0f0",
     red600: "#fc6a66",
     red900: "#921708",
-    staticWhite: "#ffffff",
     yellow100: "#fff7de",
     yellow600: "#c49725",
     yellow900: "#4f3e1f",
   },
   fg: {
-    neutral: "#1a1c20",
+    default: "#1a1c20",
     placeholder: "#b0b3ba",
     disabled: "#d1d3d8",
-    neutralMuted: "#555d6d",
-    neutralSubtle: "#868b94",
+    muted: "#555d6d",
+    subtle: "#868b94",
   },
   bg: {
     overlay: "#00000074",
-    layerDefault: "#ffffff",
-    layerFloating: "#ffffff",
-    neutralWeak: "#f3f4f5",
+    default: "#ffffff",
+    popover: "#ffffff",
+    muted: "#f3f4f5",
   },
-  stroke: {
-    neutralSubtle: "#0000000c",
-    neutralWeak: "#dcdee3",
+  border: {
+    subtle: "#0000000c",
+    default: "#dcdee3",
   },
   // 검색 하이라이트(버터·살구). match=전체 매치, active=현재 선택된 매치
   highlight: {
@@ -57,27 +56,26 @@ const darkColors = {
     red100: "#322323",
     red600: "#f73526",
     red900: "#f8c5c3",
-    staticWhite: "#ffffff",
     yellow100: "#302819",
     yellow600: "#b6720d",
     yellow900: "#e5d49b",
   },
   fg: {
-    neutral: "#f3f4f5",
+    default: "#f3f4f5",
     placeholder: "#868b94",
     disabled: "#5b606a",
-    neutralMuted: "#dcdee3",
-    neutralSubtle: "#b0b3ba",
+    muted: "#dcdee3",
+    subtle: "#b0b3ba",
   },
   bg: {
     overlay: "#00000074",
-    layerDefault: "#16171b",
-    layerFloating: "#1d2025",
-    neutralWeak: "#2b2e35",
+    default: "#16171b",
+    popover: "#1d2025",
+    muted: "#2b2e35",
   },
-  stroke: {
-    neutralSubtle: "#ffffff0d",
-    neutralWeak: "#393d46",
+  border: {
+    subtle: "#ffffff0d",
+    default: "#393d46",
   },
   // 검색 하이라이트(버터·살구). match=전체 매치, active=현재 선택된 매치
   highlight: {
@@ -131,9 +129,9 @@ const REMAPPED_TOKENS = [
   ["palette", "red600"],
   ["palette", "yellow100"],
   ["palette", "yellow600"],
-  ["fg", "neutral"],
-  ["fg", "neutralSubtle"],
-  ["bg", "neutralWeak"],
+  ["fg", "default"],
+  ["fg", "subtle"],
+  ["bg", "muted"],
 ] as const;
 
 const buildLightToDark = (): Record<string, string> => {

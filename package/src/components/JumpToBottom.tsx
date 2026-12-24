@@ -15,18 +15,18 @@ export const JumpToBottom = ({ newCount, onTap }: JumpToBottomProps) => {
     <view className={"cp-jumpToBottomRow"}>
       <view
         className={`cp-jumpToBottom ${newCount > 0 ? "cp-jumpToBottom--count s-row" : "cp-jumpToBottom--icon s-center"}`}
-        style={{ backgroundColor: colors.bg.layerFloating }}
+        style={{ backgroundColor: colors.bg.popover }}
         bindtap={onTap}
       >
         {newCount > 0 && (
           <text
             className={"t3"}
-            style={textStyle(colors.fg.neutralMuted, fontWeight.medium)}
+            style={textStyle(colors.fg.muted, fontWeight.medium)}
           >
             {`${newCount} new`}
           </text>
         )}
-        <Icon name="arrowDown" color={colors.fg.neutralMuted} size={14} />
+        <Icon name="arrowDown" color={colors.fg.muted} size={14} />
       </view>
     </view>
   );

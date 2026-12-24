@@ -22,19 +22,19 @@ export const ToolbarButton = ({
   shadowSpread,
 }: ToolbarButtonProps) => {
   const colors = useThemeColors();
-  const iconColor = disabled ? colors.fg.disabled : colors.fg.neutralMuted;
+  const iconColor = disabled ? colors.fg.disabled : colors.fg.muted;
   return (
     <view
       className={`cp-toolbarButton s-center ${className}`}
       style={{
-        backgroundColor: active ? colors.fg.neutral : colors.bg.neutralWeak,
-        boxShadow: getButtonShadow(colors.bg.layerFloating, shadowSpread),
+        backgroundColor: active ? colors.fg.default : colors.bg.muted,
+        boxShadow: getButtonShadow(colors.bg.popover, shadowSpread),
       }}
       bindtap={onTap}
     >
       <Icon
         name={icon}
-        color={active ? colors.bg.layerFloating : iconColor}
+        color={active ? colors.bg.popover : iconColor}
         size={16}
       />
     </view>

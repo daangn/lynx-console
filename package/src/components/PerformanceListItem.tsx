@@ -60,13 +60,13 @@ const Metrics = ({ metrics }: { metrics: EntryMetric[] }) => {
         <view key={key} className={"s-row"}>
           <text
             className={"np-tableKey t3"}
-            style={textStyle(colors.fg.neutralSubtle)}
+            style={textStyle(colors.fg.subtle)}
           >
             {label}
           </text>
           <text
             className={"pp-metricValue t3"}
-            style={textStyle(colors.fg.neutral)}
+            style={textStyle(colors.fg.default)}
           >
             {formatMs(duration)}
           </text>
@@ -100,12 +100,12 @@ const Waterfall = ({ timeline }: { timeline: Timeline }) => {
         key: row.key,
         label: row.label,
         labelColor:
-          row.source === "gap" ? colors.fg.placeholder : colors.fg.neutralMuted,
+          row.source === "gap" ? colors.fg.placeholder : colors.fg.muted,
         // A moment has no length, so it says when it happened
         value: row.moment
           ? `@${formatMs(row.start - start)}`
           : formatMs(row.end - row.start),
-        valueColor: colors.fg.neutralSubtle,
+        valueColor: colors.fg.subtle,
         start: row.start - start,
         end: row.end - start,
         color: getSourceColor(colors, row.source),
@@ -145,22 +145,20 @@ export const PerformanceListItem = ({
           <Icon
             name="performance"
             size={14}
-            color={failed ? colors.palette.red600 : colors.fg.neutralSubtle}
+            color={failed ? colors.palette.red600 : colors.fg.subtle}
           />
         )}
         <text
           className={"np-path s-ellipsis t3"}
           text-maxline="1"
-          style={textStyle(colors.fg.neutral)}
+          style={textStyle(colors.fg.default)}
         >
           {perf.name}
         </text>
         {summary && (
           <text
             className={"s-fixed t1"}
-            style={textStyle(
-              failed ? colors.palette.red600 : colors.fg.neutralSubtle,
-            )}
+            style={textStyle(failed ? colors.palette.red600 : colors.fg.subtle)}
           >
             {summary}
           </text>
@@ -209,10 +207,7 @@ const PerformanceDetails = ({
   return (
     <view className={"np-detailsContainer"}>
       {subject && (
-        <text
-          className={"np-url t3"}
-          style={textStyle(colors.fg.neutralSubtle)}
-        >
+        <text className={"np-url t3"} style={textStyle(colors.fg.subtle)}>
           {subject}
         </text>
       )}

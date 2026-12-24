@@ -30,7 +30,7 @@ export const CopyButton = ({ label, getText }: CopyButtonProps) => {
   return (
     <view
       className={"np-logButton s-row"}
-      style={{ backgroundColor: colors.bg.neutralWeak }}
+      style={{ backgroundColor: colors.bg.muted }}
       catchtap={() => {
         try {
           copy(getText());
@@ -46,7 +46,7 @@ export const CopyButton = ({ label, getText }: CopyButtonProps) => {
       <text
         className={"t1"}
         style={textStyle(
-          copied ? colors.palette.green600 : colors.fg.neutralMuted,
+          copied ? colors.palette.green600 : colors.fg.muted,
           fontWeight.medium,
         )}
       >

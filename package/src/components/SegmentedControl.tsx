@@ -42,7 +42,7 @@ export const SegmentedControl = ({
   const { atStart, atEnd, onScroll, scrollLeftRef } = useScrollEdges(overflow);
   const fogStart = scrollable && !atStart;
   const fogEnd = scrollable && viewportWidth > 0 && !atEnd;
-  const fogColor = colors.bg.neutralWeak;
+  const fogColor = colors.bg.muted;
 
   // Segments differ in width, so the indicator position is the sum of the measured widths
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -106,7 +106,7 @@ export const SegmentedControl = ({
           style={{
             left: `${indicatorLeft}px`,
             width: `${indicatorWidth}px`,
-            backgroundColor: colors.bg.layerFloating,
+            backgroundColor: colors.bg.popover,
           }}
         />
       )}
@@ -120,20 +120,18 @@ export const SegmentedControl = ({
             bindlayoutchange={(e) => setWidth(item.key, e.detail.width)}
           >
             {isActive && item.icon && (
-              <Icon name={item.icon} color={colors.fg.neutral} size={16} />
+              <Icon name={item.icon} color={colors.fg.default} size={16} />
             )}
             <text
               className={"sc-segmentText"}
               style={{
                 fontWeight: isActive ? fontWeight.bold : fontWeight.medium,
-                color: isActive ? colors.fg.neutral : colors.fg.neutralSubtle,
+                color: isActive ? colors.fg.default : colors.fg.subtle,
               }}
             >
               {item.label}
               {isActive && item.count !== undefined && (
-                <text
-                  style={textStyle(colors.fg.neutralSubtle, fontWeight.medium)}
-                >
+                <text style={textStyle(colors.fg.subtle, fontWeight.medium)}>
                   {` (${item.count})`}
                 </text>
               )}
@@ -150,7 +148,7 @@ export const SegmentedControl = ({
         className={"sc-track s-grow"}
         // scroll-view fires no layoutchange on Lynx web, so measure the track, which has the same width
         bindlayoutchange={(e) => setViewportWidth(e.detail.width)}
-        style={{ backgroundColor: colors.bg.neutralWeak }}
+        style={{ backgroundColor: colors.bg.muted }}
       >
         {scrollable ? (
           <scroll-view

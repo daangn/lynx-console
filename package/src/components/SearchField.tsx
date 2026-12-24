@@ -97,15 +97,15 @@ export const SearchField = ({
         className={`sf-pill s-row ${animated ? "sf-pill-animated" : ""}`}
         style={{
           width: isOpen ? openWidth : `${COLLAPSED_WIDTH}px`,
-          backgroundColor: colors.bg.neutralWeak,
-          boxShadow: getButtonShadow(colors.bg.layerFloating),
+          backgroundColor: colors.bg.muted,
+          boxShadow: getButtonShadow(colors.bg.popover),
         }}
         bindtap={open}
       >
         <view className={"sf-icon s-center"}>
           <Icon
             name="search"
-            color={isOpen ? colors.fg.placeholder : colors.fg.neutralMuted}
+            color={isOpen ? colors.fg.placeholder : colors.fg.muted}
             size={isOpen ? 14 : 16}
           />
         </view>
@@ -113,7 +113,7 @@ export const SearchField = ({
           ref={inputRef}
           className={`s-grow s-input ${isDarkColors(colors) ? "s-input--dark" : ""} t3`}
           style={{
-            ...textStyle(colors.fg.neutral),
+            ...textStyle(colors.fg.default),
             caretColor: colors.palette.green600,
           }}
           placeholder={placeholder}

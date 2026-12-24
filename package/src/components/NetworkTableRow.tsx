@@ -26,14 +26,14 @@ export const NetworkTableRow = ({
         query={searchQuery}
         activeOccurrence={activeNameOccurrence}
         className={"np-tableKey t3"}
-        style={textStyle(colors.fg.neutralSubtle)}
+        style={textStyle(colors.fg.subtle)}
       />
       <HighlightText
         text={value}
         query={searchQuery}
         activeOccurrence={activeValueOccurrence}
         className={"np-tableValue t3"}
-        style={textStyle(colors.fg.neutral)}
+        style={textStyle(colors.fg.default)}
       />
     </view>
   );

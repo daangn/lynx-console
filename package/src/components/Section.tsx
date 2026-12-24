@@ -15,7 +15,7 @@ export const SectionTitle = ({ title, action }: SectionTitleProps) => {
     <view className={"np-detailSectionHeader s-row"}>
       <text
         className={"s-grow t3"}
-        style={textStyle(colors.fg.neutral, fontWeight.bold)}
+        style={textStyle(colors.fg.default, fontWeight.bold)}
       >
         {title}
       </text>

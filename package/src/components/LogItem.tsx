@@ -38,7 +38,7 @@ const LEVEL_ICONS: Partial<Record<LogLevel, IconName>> = {
 function getLevelColor(colors: ThemeColors, level: LogLevel): string {
   switch (level) {
     case "log":
-      return colors.fg.neutralSubtle;
+      return colors.fg.subtle;
     case "info":
       return colors.palette.blue600;
     case "debug":
@@ -71,7 +71,7 @@ function getStringColor(colors: ThemeColors, level: LogLevel): string {
     case "error":
       return colors.palette.red900;
     default:
-      return colors.fg.neutral;
+      return colors.fg.default;
   }
 }
 
@@ -156,7 +156,7 @@ export const LogItem = memo(function LogItem({
 
     if (arg === null || arg === undefined) {
       return (
-        <text className={"t3"} style={textStyle(colors.fg.neutralSubtle)}>
+        <text className={"t3"} style={textStyle(colors.fg.subtle)}>
           {String(arg)}
         </text>
       );
@@ -183,7 +183,7 @@ export const LogItem = memo(function LogItem({
           >
             <Icon
               name={isExpanded ? "chevronDown" : "chevronRight"}
-              color={colors.fg.neutralSubtle}
+              color={colors.fg.subtle}
               size={12}
             />
             <text className={"t3"} style={textStyle(strColor)}>
@@ -213,7 +213,7 @@ export const LogItem = memo(function LogItem({
         >
           <Icon
             name={isExpanded ? "chevronDown" : "chevronRight"}
-            color={colors.fg.neutralSubtle}
+            color={colors.fg.subtle}
             size={12}
           />
           <ValueText
@@ -291,7 +291,7 @@ export const LogItem = memo(function LogItem({
                 <view key={key} className={"cp-replEchoPrompt s-center"}>
                   <Icon
                     name="chevronRight"
-                    color={colors.fg.neutralSubtle}
+                    color={colors.fg.subtle}
                     size={12}
                   />
                 </view>

@@ -39,8 +39,8 @@ export const FloatingButton = ({
   const colors = useThemeColors();
   // Inverted against the screen so it stands out in either theme:
   // white on black in light theme, the opposite in dark
-  const fill = colors.fg.neutral;
-  const content = colors.bg.layerDefault;
+  const fill = colors.fg.default;
+  const content = colors.bg.default;
   const {
     phase,
     positionStyle,

@@ -144,11 +144,11 @@ export const LogPanel = ({
             <view className={"cp-logCount s-row"}>
               <text
                 className={"t2"}
-                style={textStyle(colors.fg.neutralMuted, fontWeight.bold)}
+                style={textStyle(colors.fg.muted, fontWeight.bold)}
               >
                 {String(visibleLogs.length)}
               </text>
-              <text className={"t2"} style={textStyle(colors.fg.neutralSubtle)}>
+              <text className={"t2"} style={textStyle(colors.fg.subtle)}>
                 {` / ${totalCount}`}
               </text>
             </view>

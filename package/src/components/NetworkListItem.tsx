@@ -80,9 +80,7 @@ export const NetworkListItem = ({
         <text
           className={"s-fixed t1"}
           style={textStyle(
-            isSlow(network)
-              ? getPathColor(colors, network)
-              : colors.fg.neutralSubtle,
+            isSlow(network) ? getPathColor(colors, network) : colors.fg.subtle,
             isSlow(network) ? fontWeight.bold : fontWeight.regular,
           )}
         >
@@ -101,7 +99,7 @@ export const NetworkListItem = ({
               query={searchQuery}
               activeOccurrence={getActiveOccurrence(matchNode.url)}
               className={"np-url t3"}
-              style={textStyle(colors.fg.neutralSubtle)}
+              style={textStyle(colors.fg.subtle)}
             />
           </view>
 

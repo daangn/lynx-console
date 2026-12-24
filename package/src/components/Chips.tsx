@@ -43,16 +43,14 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
             key={item.key}
             className={"lc-chip s-row"}
             style={{
-              backgroundColor: active
-                ? colors.bg.neutralWeak
-                : colors.bg.layerFloating,
+              backgroundColor: active ? colors.bg.muted : colors.bg.popover,
             }}
             bindtap={() => onTap(item.key)}
           >
             <text
               className={"t2"}
               style={textStyle(
-                active ? colors.fg.neutralMuted : colors.fg.placeholder,
+                active ? colors.fg.muted : colors.fg.placeholder,
                 fontWeight.medium,
               )}
             >
@@ -62,7 +60,7 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
               <text
                 className={"t2"}
                 style={textStyle(
-                  active ? colors.fg.neutralSubtle : colors.fg.placeholder,
+                  active ? colors.fg.subtle : colors.fg.placeholder,
                 )}
               >
                 {String(item.count)}
@@ -82,7 +80,7 @@ export const Chips = ({ items, isActive, onTap }: ChipsProps) => {
   const scrollable = viewportWidth > 0 && overflow > FOG_THRESHOLD;
   const fogStart = scrollable && !atStart;
   const fogEnd = scrollable && !atEnd;
-  const fogColor = colors.bg.layerFloating;
+  const fogColor = colors.bg.popover;
 
   return (
     <view

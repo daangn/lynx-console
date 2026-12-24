@@ -84,13 +84,14 @@
 
 .np-url {
   word-break: break-all;
+  margin-bottom: 8px;
 }
 
 .np-tabs {
   display: flex;
   flex-direction: row;
   gap: 4px;
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 .np-tab {

@@ -230,6 +230,7 @@ export const ConsolePanel = ({
         emptyText={tabEmptyText}
         clearLogs={clearAll}
         renderEntry={activeFilterTab?.renderEntry}
+        showPerformanceIcon={activeFilterTab?.key !== "performance"}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         levelFilter={

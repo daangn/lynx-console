@@ -90,6 +90,8 @@ interface LogItemProps {
   expandedArgs: Set<string>;
   toggleArg: (key: string) => void;
   searchQuery?: string | undefined;
+  // Tells performance entries apart from other rows. Off where every row is one
+  showPerformanceIcon?: boolean | undefined;
   // Tree row the list scrolls to after a search, and the ref it takes
   activePath?: string | undefined;
   activeRef?: RefObject<NodesRef> | undefined;
@@ -102,6 +104,7 @@ export const LogItem = memo(function LogItem({
   expandedArgs,
   toggleArg,
   searchQuery = "",
+  showPerformanceIcon = true,
   activePath,
   activeRef,
 }: LogItemProps) {
@@ -131,12 +134,13 @@ export const LogItem = memo(function LogItem({
   // Logs from the performance monitor use the same UI as Perf tab items
   const perf = getPerformanceLogEntry(log);
   if (perf) {
-    const key = `${log.id}-performance`;
     return (
       <PerformanceListItem
         perf={perf}
-        expanded={expandedArgs.has(key)}
-        onToggle={() => toggleArg(key)}
+        path={`${log.id}-performance`}
+        isExpanded={(key) => expandedArgs.has(key)}
+        toggle={toggleArg}
+        showIcon={showPerformanceIcon}
       />
     );
   }

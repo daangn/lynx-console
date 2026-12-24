@@ -27,7 +27,7 @@ https://github.com/user-attachments/assets/539fe31a-aca4-468d-b673-3b070b21cd08
 
 https://github.com/user-attachments/assets/edda4778-ab8d-4cb9-a3c5-bd8c42c81bde
 
-- **Performance Monitor** — Track FCP (First Contentful Paint) and other performance metrics with raw entry details
+- **Performance Monitor** — Track FCP (First Contentful Paint) and other performance metrics, with a timeline of every recorded stage and the raw entry
 
 https://github.com/user-attachments/assets/d231bdf5-71bb-483f-9bdb-5843279c1308
 

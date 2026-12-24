@@ -27,6 +27,7 @@ interface LogListProps {
   emptyText: string;
   renderEntry?: ((entry: LogEntry) => ReactNode) | undefined;
   searchQuery?: string | undefined;
+  showPerformanceIcon?: boolean | undefined;
 }
 
 // Log 탭과 필터 탭이 같이 쓰는 로그 목록이에요. 펼침 상태와 맨 아래 스크롤을 여기서 들어요
@@ -36,6 +37,7 @@ export const LogList = ({
   emptyText,
   renderEntry,
   searchQuery = "",
+  showPerformanceIcon,
 }: LogListProps) => {
   const colors = useThemeColors();
   const [expandedArgs, setExpandedArgs] = useState(new Set<string>());
@@ -115,6 +117,7 @@ export const LogList = ({
                   expandedArgs={expandedArgs}
                   toggleArg={toggleArg}
                   searchQuery={searchQuery}
+                  showPerformanceIcon={showPerformanceIcon}
                   activePath={
                     index === logs.length - 1 ? activePath : undefined
                   }

@@ -4,6 +4,7 @@ import { getPreview, isExpandable, walkSearchRows } from "./inspectValue";
 import { getLogSearchStrings } from "./matchesLogFilter";
 import { getNetworkLogEntry, getPerformanceLogEntry } from "./networkLog";
 import { parseConsoleArgs } from "./parseFormat";
+import { getDetails } from "./performanceDetails";
 
 const normalize = (query: string): string => query.trim().toLowerCase();
 
@@ -99,6 +100,7 @@ const performanceStrings = (perf: PerformanceEntryData): string[] => [
   perf.name,
   perf.entryType,
   ...(perf.metrics ?? []).map((metric) => metric.name),
+  ...getDetails(perf).map(([, value]) => value),
 ];
 
 // Collapsed objects show their preview in the row, so what is visible there is searchable

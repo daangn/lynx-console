@@ -134,6 +134,43 @@ export function useFollowBottom<T extends Item>({
     if (deltaY > 0 && atBottomRef.current) updatePinned(true);
   };
 
+  const cancelMeasureRef = useRef<() => void>(() => {});
+
+  /** Checks where the last row really is, once the layout has settled */
+  const measureAway = () => {
+    cancelMeasureRef.current();
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      let isAway = true;
+      try {
+        const [last, list] = await Promise.all([
+          invokeAsync<{ bottom: number }>(
+            lastItemRef.current,
+            "boundingClientRect",
+          ),
+          invokeAsync<{ bottom: number }>(
+            listRef.current,
+            "boundingClientRect",
+          ),
+        ]);
+        isAway = last.bottom - list.bottom > BOTTOM_THRESHOLD;
+      } catch {
+        // The last row is not rendered, so it is far below
+      }
+      if (cancelled || draggingRef.current) return;
+      atBottomRef.current = !isAway;
+      setAway(isAway);
+      if (!isAway && scrolledToBottomRef.current) updatePinned(true);
+    }, LAYOUT_DELAY);
+    const cancel = () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    cancelMeasureRef.current = cancel;
+    return cancel;
+  };
+  useEffect(() => () => cancelMeasureRef.current(), []);
+
   const onScrollStateChange = (e: ListScrollStateChangeEvent) => {
     // ListScrollState: 2 = dragging, 1 = idle. The types package must not be imported at runtime
     if (e.detail.state === 2) {
@@ -142,6 +179,8 @@ export function useFollowBottom<T extends Item>({
     } else if (e.detail.state === 1) {
       draggingRef.current = false;
       if (atBottomRef.current) updatePinned(true);
+      // On iOS scrollHeight is off after a tall row opens, so the events can miss the bottom
+      else measureAway();
     }
   };
 
@@ -189,33 +228,7 @@ export function useFollowBottom<T extends Item>({
   // so measure where the last row ended up
   useEffect(() => {
     if (pinnedRef.current || lastId === undefined) return;
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      let isAway = true;
-      try {
-        const [last, list] = await Promise.all([
-          invokeAsync<{ bottom: number }>(
-            lastItemRef.current,
-            "boundingClientRect",
-          ),
-          invokeAsync<{ bottom: number }>(
-            listRef.current,
-            "boundingClientRect",
-          ),
-        ]);
-        isAway = last.bottom - list.bottom > BOTTOM_THRESHOLD;
-      } catch {
-        // The last row is not rendered, so it is far below
-      }
-      if (cancelled || draggingRef.current) return;
-      atBottomRef.current = !isAway;
-      setAway(isAway);
-      if (!isAway && scrolledToBottomRef.current) updatePinned(true);
-    }, LAYOUT_DELAY);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
+    return measureAway();
   }, [paused, items.length, lastId]);
 
   return {

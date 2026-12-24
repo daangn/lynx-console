@@ -1,5 +1,11 @@
 # lynx-console
 
+## 0.18.1
+
+### Patch Changes
+
+- 9000a29: Rename the internal color tokens to common names such as `muted`, `subtle` and `border`. Color values are unchanged.
+
 ## 0.18.0
 
 ### Minor Changes

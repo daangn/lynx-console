@@ -1,5 +1,12 @@
 # lynx-console-test
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [9000a29]
+  - lynx-console@0.18.1
+
 ## 0.1.3
 
 ### Patch Changes

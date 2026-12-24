@@ -4,6 +4,7 @@ import { matchNode } from "../hooks/useNetworkSearch";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import { formatResponseBody } from "../utils/formatBody";
+import { CopyButton } from "./CopyButton";
 import { NetworkBody } from "./NetworkBody";
 import { NetworkTableRow } from "./NetworkTableRow";
 import "./NetworkPanel.css";
@@ -50,7 +51,7 @@ export const NetworkDetailSection = ({
   return (
     <>
       {/* Body */}
-      <view ref={getNodeRef(matchNode.body(section))}>
+      <view>
         <view className={"np-detailSectionHeader"}>
           <text
             className={"np-detailSectionTitle t3"}
@@ -59,35 +60,38 @@ export const NetworkDetailSection = ({
             Body
           </text>
           {body && (
-            <view
-              className={"np-logButton"}
-              style={{ backgroundColor: colors.bg.neutralWeak }}
-              bindtap={() => {
-                console.log(`[lynx-console] ${section} body:`, body);
-                setShowLogConfirm(true);
-                setTimeout(() => setShowLogConfirm(false), 5000);
-              }}
-            >
-              <Icon
-                name="terminal"
-                color={
-                  showLogConfirm
-                    ? colors.palette.green600
-                    : colors.fg.neutralMuted
-                }
-                size={12}
-              />
-              <text
-                className={"t1"}
-                style={{
-                  color: showLogConfirm
-                    ? colors.palette.green600
-                    : colors.fg.neutralMuted,
-                  fontWeight: fontWeight.medium,
+            <view className={"np-bodyActions"}>
+              <CopyButton label="Copy" getText={() => body} />
+              <view
+                className={"np-logButton"}
+                style={{ backgroundColor: colors.bg.neutralWeak }}
+                bindtap={() => {
+                  console.log(`[lynx-console] ${section} body:`, body);
+                  setShowLogConfirm(true);
+                  setTimeout(() => setShowLogConfirm(false), 5000);
                 }}
               >
-                {showLogConfirm ? "Printed" : "Print to console"}
-              </text>
+                <Icon
+                  name="terminal"
+                  color={
+                    showLogConfirm
+                      ? colors.palette.green600
+                      : colors.fg.neutralMuted
+                  }
+                  size={12}
+                />
+                <text
+                  className={"t1"}
+                  style={{
+                    color: showLogConfirm
+                      ? colors.palette.green600
+                      : colors.fg.neutralMuted,
+                    fontWeight: fontWeight.medium,
+                  }}
+                >
+                  {showLogConfirm ? "Printed" : "Print to console"}
+                </text>
+              </view>
             </view>
           )}
         </view>
@@ -112,6 +116,7 @@ export const NetworkDetailSection = ({
               body={body}
               searchQuery={highlightQuery}
               activeOccurrence={getActiveOccurrence(matchNode.body(section))}
+              activeRef={getNodeRef(matchNode.body(section))}
             />
           </view>
         )}

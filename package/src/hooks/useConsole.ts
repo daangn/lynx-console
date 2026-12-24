@@ -1,5 +1,6 @@
 import { useEffect, useState } from "@lynx-js/react";
 import type { LogEntry } from "../types";
+import { createBatcher } from "../utils/createBatcher";
 
 export const useConsole = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -14,13 +15,16 @@ export const useConsole = () => {
 
     setLogs([...(state.logs ?? [])]);
 
-    const updateLogs = (_entry: LogEntry) => {
+    const batcher = createBatcher(() => {
       setLogs([...(state.logs ?? [])]);
+    });
+
+    const unsubscribe = state.logSubscribe?.(batcher.schedule);
+
+    return () => {
+      batcher.cancel();
+      unsubscribe?.();
     };
-
-    const unsubscribe = state.logSubscribe?.(updateLogs);
-
-    return unsubscribe;
   }, []);
 
   const clearLogs = () => {

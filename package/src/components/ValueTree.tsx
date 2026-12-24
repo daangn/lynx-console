@@ -1,3 +1,5 @@
+import type { RefObject } from "@lynx-js/react";
+import type { NodesRef } from "@lynx-js/types";
 import { Icon } from "../icons/Icon";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight, type ThemeColors } from "../styles/theme";
@@ -8,16 +10,16 @@ import {
   getOpenedLabel,
   getPreview,
   isExpandable,
+  LONG_TEXT,
+  PAGE_SIZE,
   type ValueChild,
   type ValueSegment,
   type ValueTone,
 } from "../utils/inspectValue";
+import { splitHighlight } from "./HighlightText";
 import "./ValueTree.css";
 
 const INDENT = 14;
-// Opening a huge array must not create thousands of rows at once
-const PAGE_SIZE = 50;
-const LONG_TEXT = 300;
 
 const getLeaf = ({ value, raw }: ValueChild): ValueSegment =>
   raw ? { text: String(value), tone: "muted" } : formatLeaf(value);
@@ -42,9 +44,14 @@ const getToneColor = (colors: ThemeColors, tone: ValueTone): string => {
 interface ValueTextProps {
   segments: ValueSegment[];
   singleLine?: boolean;
+  searchQuery?: string | undefined;
 }
 
-export const ValueText = ({ segments, singleLine = false }: ValueTextProps) => {
+export const ValueText = ({
+  segments,
+  singleLine = false,
+  searchQuery = "",
+}: ValueTextProps) => {
   const colors = useThemeColors();
   return (
     <text
@@ -52,25 +59,43 @@ export const ValueText = ({ segments, singleLine = false }: ValueTextProps) => {
       text-maxline={singleLine ? "1" : undefined}
       style={{ color: colors.fg.neutral, fontWeight: fontWeight.regular }}
     >
-      {segments.map((segment, index) => (
-        // Nested text does not inherit the font size on Android
-        <text
-          key={index.toString()}
-          className={"t3"}
-          style={{ color: getToneColor(colors, segment.tone) }}
-        >
-          {segment.text}
-        </text>
-      ))}
+      {segments.flatMap((segment, index) =>
+        splitHighlight(segment.text, searchQuery).map((part, partIndex) => (
+          // Nested text does not inherit the font size on Android
+          <text
+            key={`${index.toString()}-${partIndex.toString()}`}
+            className={"t3"}
+            style={
+              part.match
+                ? {
+                    backgroundColor: colors.highlight.matchBg,
+                    color: colors.highlight.matchText,
+                    fontWeight: fontWeight.bold,
+                  }
+                : { color: getToneColor(colors, segment.tone) }
+            }
+          >
+            {part.text}
+          </text>
+        )),
+      )}
     </text>
   );
 };
+
+export interface TreeSearch {
+  query: string;
+  // Key of the row to scroll to, and the ref that row takes
+  activePath?: string | undefined;
+  activeRef?: RefObject<NodesRef> | undefined;
+}
 
 interface ExpansionProps {
   // Prefix of the keys that track which nodes are open
   path: string;
   isExpanded: (key: string) => boolean;
   toggle: (key: string) => void;
+  search?: TreeSearch | undefined;
 }
 
 interface ValueTreeProps extends ExpansionProps {
@@ -86,6 +111,7 @@ export const ValueTree = ({
   path,
   isExpanded,
   toggle,
+  search,
   depth = 0,
   hideEmptyGutter = false,
 }: ValueTreeProps) => {
@@ -116,6 +142,7 @@ export const ValueTree = ({
           path={`${path}/${child.id}`}
           isExpanded={isExpanded}
           toggle={toggle}
+          search={search}
           depth={depth}
           gutter={gutter}
         />
@@ -153,6 +180,7 @@ const ValueNode = ({
   path,
   isExpanded,
   toggle,
+  search,
   depth,
   gutter,
 }: ValueNodeProps) => {
@@ -185,6 +213,7 @@ const ValueNode = ({
   return (
     <view>
       <view
+        ref={path === search?.activePath ? search.activeRef : undefined}
         className={"vt-row"}
         style={{ paddingLeft: `${depth * INDENT}px` }}
         bindtap={() => {
@@ -202,7 +231,11 @@ const ValueNode = ({
             )}
           </view>
         )}
-        <ValueText segments={segments} singleLine={container && !open} />
+        <ValueText
+          segments={segments}
+          singleLine={container && !open}
+          searchQuery={search?.query}
+        />
       </view>
       {container && open && (
         <ValueTree
@@ -210,6 +243,7 @@ const ValueNode = ({
           path={path}
           isExpanded={isExpanded}
           toggle={toggle}
+          search={search}
           depth={depth + 1}
         />
       )}

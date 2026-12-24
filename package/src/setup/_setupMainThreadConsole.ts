@@ -15,7 +15,7 @@ const _setupMainThreadConsole = (): void => {
     return;
   }
 
-  const LOG_METHODS: LogLevel[] = ["log", "warn", "error", "info"];
+  const LOG_METHODS: LogLevel[] = ["log", "warn", "error", "info", "debug"];
   const LOG_ID_PREFIX = "main-thread";
 
   // Encode args into a shape runOnBackground can pass as JSON.
@@ -191,11 +191,16 @@ const _setupMainThreadConsole = (): void => {
 
   const originalConsole = globalThis.console;
 
+  const originalLog = originalConsole.log.bind(originalConsole);
   const originalMethods = {
-    log: originalConsole.log.bind(originalConsole),
+    log: originalLog,
     warn: originalConsole.warn.bind(originalConsole),
     error: originalConsole.error.bind(originalConsole),
     info: originalConsole.info.bind(originalConsole),
+    debug:
+      typeof originalConsole.debug === "function"
+        ? originalConsole.debug.bind(originalConsole)
+        : originalLog,
   };
 
   // Filters web lynx-core's noisy "NYI: ..." logs (inlined due to main-thread limits)

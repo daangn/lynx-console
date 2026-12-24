@@ -162,6 +162,19 @@ LynxView 가 아니라 기기 화면 비율로 정하고 `safeAreaInsetBottom` �
 
 `<overlay>`는 Lynx Engine 기본 엘리먼트가 아니라 호스트 앱이 등록해야 써요. 등록된 환경에서만 켜요.
 
+## 복사 버튼 연결하기
+
+Lynx에는 클립보드 API가 없어서 콘솔이 직접 복사할 수 없어요. `onCopy`를 넘기면 Network 항목에 복사 버튼이 생기고,
+누른 텍스트를 받아요. 앱의 네이티브 모듈로 클립보드에 써요.
+
+```tsx
+// MyClipboardModule은 앱이 직접 만든 네이티브 모듈을 가리키는 예시 이름이에요. lynx-console은 이런 모듈을 제공하지 않아요
+<LynxConsole onCopy={(text) => NativeModules.MyClipboardModule.setString(text)} />
+```
+
+- `cURL` — 요청을 `curl` 명령으로 만들어요. 메서드 · URL · 헤더 · 본문이 들어가요.
+- `Copy` — 요청 · 응답 본문을 그대로 줘요.
+
 ## 플로팅 버튼 교체하기
 
 ### 1. 내 버튼으로 교체하기

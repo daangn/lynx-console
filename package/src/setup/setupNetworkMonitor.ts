@@ -147,7 +147,7 @@ const updateNetworkEntry = (
   }
 
   state.networksMap.set(id, updatedEntry);
-  if (updates.responseBody !== undefined) {
+  if (updates.requestBody !== undefined || updates.responseBody !== undefined) {
     enforceBodyBudget(state.networks, state.networksMap);
   }
 
@@ -156,20 +156,79 @@ const updateNetworkEntry = (
   });
 };
 
+const isTextMimeType = (mimeType: string | undefined): boolean =>
+  mimeType === "application/json" ||
+  !!mimeType?.endsWith("+json") ||
+  !!mimeType?.includes("text");
+
+// The body is read from a copy, so the page gets its response without waiting for it
 const readResponseBody = async (
-  response: Response,
-  mimeType: string | undefined,
+  copy: Response,
+  signal: AbortSignal | null | undefined,
 ): Promise<string> => {
   try {
-    const isJson =
-      mimeType === "application/json" || mimeType?.endsWith("+json");
-    if (isJson || mimeType?.includes("text")) {
-      return truncateBody(await response.clone().text());
-    }
-    return "";
+    return truncateBody(await copy.text());
   } catch (error) {
+    // The page cancelled the request while the copy was still being read
+    if (
+      signal?.aborted ||
+      (error as Error | undefined)?.name === "AbortError"
+    ) {
+      return "";
+    }
     console.error("[LynxConsole] Error reading response body:", error);
     return `[Unable to read response body] ${error}`;
+  }
+};
+
+const BINARY_BODY_PLACEHOLDER = "[binary body]";
+
+const byteLengthOf = (value: unknown): number | undefined => {
+  if (typeof ArrayBuffer === "undefined") return undefined;
+  if (value instanceof ArrayBuffer) return value.byteLength;
+  if (ArrayBuffer.isView(value)) return value.byteLength;
+  return undefined;
+};
+
+export const formatRequestBody = (body: unknown): string | undefined => {
+  if (body === undefined || body === null) return undefined;
+  if (typeof body === "string") return body;
+  if (
+    typeof URLSearchParams !== "undefined" &&
+    body instanceof URLSearchParams
+  ) {
+    return body.toString();
+  }
+  const bytes = byteLengthOf(body);
+  if (bytes !== undefined) return `[binary body: ${bytes} bytes]`;
+
+  const text = String(body);
+  if (text !== "[object Object]") return text;
+  // fetch sends a plain object as the literal "[object Object]". Keep that
+  // visible and add the contents so the missing JSON.stringify is easy to spot
+  try {
+    return `${text} ${JSON.stringify(body)}`;
+  } catch {
+    return text;
+  }
+};
+
+// A Request passed as fetch(request) carries its own body. Read it from a copy
+// made before the real fetch consumes it
+const cloneRequestWithBody = (
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  method: string | undefined,
+): Request | undefined => {
+  if (init?.body !== undefined && init.body !== null) return undefined;
+  if (typeof input !== "object" || !("clone" in input)) return undefined;
+  if (typeof input.clone !== "function") return undefined;
+  const upper = method?.toUpperCase();
+  if (upper === "GET" || upper === "HEAD") return undefined;
+  try {
+    return input.clone();
+  } catch {
+    return undefined;
   }
 };
 
@@ -216,18 +275,8 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
 
     const requestHeaders = mergeRequestHeaders(input, init);
 
-    // Request body 처리
-    let requestBody: string | undefined;
-    if (init?.body) {
-      if (typeof init.body === "string") {
-        requestBody = init.body;
-      } else if (init.body instanceof URLSearchParams) {
-        requestBody = init.body.toString();
-      } else {
-        // Lynx가 지원하지 않는 타입이거나 알 수 없는 타입
-        requestBody = String(init.body);
-      }
-    }
+    const requestBody = formatRequestBody(init?.body);
+    const requestCopy = cloneRequestWithBody(input, init, method);
 
     addNetworkEntry({
       id,
@@ -238,6 +287,20 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
       requestHeaders,
       requestBody: truncateBody(requestBody ?? ""),
     });
+
+    if (requestCopy) {
+      requestCopy.text().then(
+        (text) => {
+          if (!text) return;
+          // text() decodes bytes as UTF-8, so binary data comes back with these
+          const binary = text.includes("\u0000") || text.includes("\uFFFD");
+          updateNetworkEntry(id, {
+            requestBody: binary ? BINARY_BODY_PLACEHOLDER : truncateBody(text),
+          });
+        },
+        () => {},
+      );
+    }
 
     try {
       const response = await originalFetch(input, init);
@@ -251,7 +314,8 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
       });
       const mimeType = contentType?.split(";")[0]?.trim().toLowerCase();
 
-      let responseBody: string;
+      let responseBody = "";
+      let responseCopy: Response | undefined;
       if (isStreamingResponse(response, mimeType)) {
         responseBody = STREAMING_BODY_PLACEHOLDER;
         tapStreamingBody(response, (body) => {
@@ -259,8 +323,13 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
           updateNetworkEntry(id, { responseBody: body });
           return true;
         });
-      } else {
-        responseBody = await readResponseBody(response, mimeType);
+      } else if (isTextMimeType(mimeType)) {
+        // Copy before returning: the page may start reading the body right away
+        try {
+          responseCopy = response.clone();
+        } catch (error) {
+          responseBody = `[Unable to read response body] ${error}`;
+        }
       }
 
       updateNetworkEntry(id, {
@@ -272,6 +341,13 @@ export const initNetworkMonitor = (options?: NetworkMonitorOptions) => {
         responseHeaders,
         responseBody,
       });
+
+      if (responseCopy) {
+        const signal = init?.signal ?? (input as Partial<Request>).signal;
+        readResponseBody(responseCopy, signal).then((body) => {
+          if (body) updateNetworkEntry(id, { responseBody: body });
+        });
+      }
 
       return response;
     } catch (error) {

@@ -12,12 +12,14 @@ export interface ScrollTarget {
   // 노드/순번이 바뀔 때도 재스크롤하도록 effect 의존성에 쓰인다
   nodeKey: string;
   index: number;
+  // 검색어가 길어지면 같은 순번의 매치가 다른 줄로 옮겨 가서, 그때도 다시 스크롤한다
+  query: string;
 }
 
 // 매치 노드를 리스트 상단에 맞춘다(위/아래 모두 한 번의 scrollBy로 보정).
 // 노드가 렌더돼 있고 레이아웃이 끝나야 boundingClientRect가 정확하므로,
 // 측정 가능할 때만 보정하고 그렇지 못하면(가상화로 미렌더) false를 반환한다.
-async function alignNodeToTop(
+export async function alignNodeToTop(
   listNode: NodesRef | null,
   nodeRef: NodesRef | null,
   isCancelled: () => boolean,
@@ -54,7 +56,7 @@ export function useScrollToActiveMatch(
   // 직전에 스크롤한 항목/탭 — 같은 컨텍스트면 단일 scrollBy로 갈 수 있다
   const lastCtxRef = useRef<{ entryId: string; tab: NetworkTab } | null>(null);
 
-  const { entryId, entryIndex, tab, nodeKey, index } = target ?? {};
+  const { entryId, entryIndex, tab, nodeKey, index, query } = target ?? {};
 
   useEffect(() => {
     if (
@@ -98,5 +100,5 @@ export function useScrollToActiveMatch(
     return () => {
       cancelled = true;
     };
-  }, [listRef, activeNodeRef, entryId, entryIndex, tab, nodeKey, index]);
+  }, [listRef, activeNodeRef, entryId, entryIndex, tab, nodeKey, index, query]);
 }

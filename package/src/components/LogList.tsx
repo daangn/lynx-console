@@ -1,13 +1,25 @@
-import { type ReactNode, useEffect, useRef, useState } from "@lynx-js/react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useFollowBottom } from "../hooks/useFollowBottom";
+import { alignNodeToTop } from "../hooks/useScrollToActiveMatch";
 import { useThemeColors } from "../styles/ThemeContext";
 import { fontWeight } from "../styles/theme";
 import type { LogEntry } from "../types";
+import { getFirstMatchPath } from "../utils/logSearch";
 import "./ConsolePanel.css";
 import { TOOLBAR_SPACE } from "./FloatingToolbar";
 import { JumpToBottom } from "./JumpToBottom";
 import { LogItem } from "./LogItem";
+
+// Time for the rows a search opened to finish their layout
+const LAYOUT_DELAY = 80;
 
 interface LogListProps {
   logs: LogEntry[];
@@ -39,7 +51,33 @@ export const LogList = ({
     setExpandedArgs(new Set());
   }, [searchQuery]);
 
-  const toggleArg = (key: string) => {
+  // A match deep inside the newest log can open far from where the list rests, so go to it
+  const matchRef = useRef<NodesRef>(null);
+  const lastLog = logs[logs.length - 1];
+  const activePath = useMemo(
+    () =>
+      lastLog && !renderEntry
+        ? getFirstMatchPath(lastLog, searchQuery)
+        : undefined,
+    [lastLog, renderEntry, searchQuery],
+  );
+  const hasActivePath = activePath !== undefined;
+  // Only a new search scrolls, not a log that arrives during one
+  useEffect(() => {
+    if (!hasActivePath) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      alignNodeToTop(listRef.current, matchRef.current, () => cancelled).catch(
+        () => {},
+      );
+    }, LAYOUT_DELAY);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  const toggleArg = useCallback((key: string) => {
     setExpandedArgs((prev) => {
       const next = new Set(prev);
       if (next.has(key)) {
@@ -49,7 +87,7 @@ export const LogList = ({
       }
       return next;
     });
-  };
+  }, []);
 
   return (
     <view
@@ -77,6 +115,10 @@ export const LogList = ({
                   expandedArgs={expandedArgs}
                   toggleArg={toggleArg}
                   searchQuery={searchQuery}
+                  activePath={
+                    index === logs.length - 1 ? activePath : undefined
+                  }
+                  activeRef={matchRef}
                 />
               )}
             </view>

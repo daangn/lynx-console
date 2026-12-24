@@ -14,6 +14,7 @@ description: Props, the console handle, and the monitor init functions.
 | `safeAreaInsetTop` | `string` | `"24px"` | Top safe area inset, used only when the console opens as a side panel (see below). |
 | `customTabs` | `CustomTab[]` | `undefined` | Extra tabs to show in the console. |
 | `useOverlay` | `boolean` | `false` | Opens the panel inside Lynx `<overlay>` so it floats above the page wherever `LynxConsole` is mounted. The host app must register the `overlay` element (see below). |
+| `onCopy` | `(text: string) => void` | `undefined` | Receives the text when a copy button is tapped. Lynx has no clipboard API, so write it to the clipboard with your own native module. Copy buttons only show when this is set. |
 | `initialPosition` | `{ top?: number; left?: number; right?: number; bottom?: number }` | `{ right: 16, bottom: 84 }` | Initial position (px) of the floating button. Each side is independent, so you can anchor it to any corner (e.g. `{ top: 50, left: 16 }`). When both `top` and `bottom` (or both `left` and `right`) are given, `top` / `left` win. Once the user drags the button, the saved position takes precedence. |
 | `renderFloatingButton` | `false \| ((props: FloatingButtonRenderProps) => ReactNode)` | `undefined` | Replaces the default button and reload control. Receives `open` and `isOpen`. Return `null` to hide it. The hook automatically uses `LynxConsole.initialPosition`. You only need `useFloatingButtonDrag({ onTap: open })`. An explicit hook `initialPosition` overrides that value; without either, it uses `{ right: 16, bottom: 84 }`. Pass `false` (or omit the prop) to use the default button. Use `enabled && renderer` to switch conditionally. Returning `null` from the callback still hides the button. |
 
@@ -45,7 +46,7 @@ Imported from `lynx-console/setup`, called at your app's entry point.
 
 | Function | Description |
 | --- | --- |
-| `initLogMonitor(options?)` | Captures `console.log`, `console.error`, and friends. |
+| `initLogMonitor(options?)` | Captures `console.log`, `info`, `debug`, `warn` and `error`. |
 | `initMainThreadConsole()` | Captures console output from the main thread. Requires `initLogMonitor()` first. |
 | `initNetworkMonitor(options?)` | Intercepts and records `fetch` requests. |
 | `initPerformanceMonitor()` | Collects performance metrics. |

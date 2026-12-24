@@ -1,3 +1,5 @@
+import { memo, type RefObject, useMemo } from "@lynx-js/react";
+import type { NodesRef } from "@lynx-js/types";
 import { useThemeColors } from "../styles/ThemeContext";
 import {
   adaptStyleToTheme,
@@ -13,6 +15,7 @@ import {
   getPreview,
   isExpandable,
 } from "../utils/inspectValue";
+import { getSearchOpenKeys } from "../utils/logSearch";
 import {
   getNetworkLogEntry,
   getPerformanceLogEntry,
@@ -37,6 +40,8 @@ function getLevelColor(colors: ThemeColors, level: LogLevel): string {
       return colors.fg.neutralSubtle;
     case "info":
       return colors.palette.blue600;
+    case "debug":
+      return colors.palette.purple600;
     case "warn":
       return colors.palette.yellow600;
     case "error":
@@ -85,16 +90,29 @@ interface LogItemProps {
   expandedArgs: Set<string>;
   toggleArg: (key: string) => void;
   searchQuery?: string | undefined;
+  // Tree row the list scrolls to after a search, and the ref it takes
+  activePath?: string | undefined;
+  activeRef?: RefObject<NodesRef> | undefined;
 }
 
-// A single log row, shared by the Log tab and the filter tabs
-export const LogItem = ({
+// A single log row, shared by the Log tab and the filter tabs.
+// Memoized so a new log does not re-render the rows already in the list
+export const LogItem = memo(function LogItem({
   log,
   expandedArgs,
   toggleArg,
   searchQuery = "",
-}: LogItemProps) => {
+  activePath,
+  activeRef,
+}: LogItemProps) {
   const colors = useThemeColors();
+  // A search opens the rows that lead to a match. Tapping one flips it from there
+  const searchOpenKeys = useMemo(
+    () => getSearchOpenKeys(log, searchQuery),
+    [log, searchQuery],
+  );
+  const isOpen = (key: string) =>
+    searchOpenKeys.has(key) !== expandedArgs.has(key);
 
   // Logs from the network monitor use the same UI as Network tab items
   const network = getNetworkLogEntry(log);
@@ -129,7 +147,7 @@ export const LogItem = ({
     level: LogLevel,
   ): React.ReactNode => {
     const key = parentKey;
-    const isExpanded = expandedArgs.has(key);
+    const isExpanded = isOpen(key);
 
     if (arg === null || arg === undefined) {
       return (
@@ -207,6 +225,7 @@ export const LogItem = ({
               isExpanded ? getOpenedLabel(arg, "default") : getPreview(arg)
             }
             singleLine={!isExpanded}
+            searchQuery={searchQuery}
           />
         </view>
       );
@@ -251,7 +270,7 @@ export const LogItem = ({
       key: `${log.id}-rest-${index.toString()}`,
       value,
     })),
-  ].filter(({ key }) => expandedArgs.has(key));
+  ].filter(({ key }) => isOpen(key));
   const levelIcon = LEVEL_ICONS[log.level];
 
   return (
@@ -327,12 +346,13 @@ export const LogItem = ({
               <ValueTree
                 value={value}
                 path={key}
-                isExpanded={(path) => expandedArgs.has(path)}
+                isExpanded={isOpen}
                 toggle={toggleArg}
+                search={{ query: searchQuery, activePath, activeRef }}
               />
             </view>
           ),
       )}
     </view>
   );
-};
+});

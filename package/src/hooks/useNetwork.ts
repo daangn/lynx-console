@@ -1,5 +1,6 @@
 import { useEffect, useState } from "@lynx-js/react";
 import type { NetworkEntry } from "../types";
+import { createBatcher } from "../utils/createBatcher";
 
 export const useNetwork = () => {
   const [networks, setNetworks] = useState<NetworkEntry[]>([]);
@@ -14,13 +15,16 @@ export const useNetwork = () => {
 
     setNetworks([...(state.networks ?? [])]);
 
-    const updateNetworks = (_entry: NetworkEntry) => {
+    const batcher = createBatcher(() => {
       setNetworks([...(state.networks ?? [])]);
+    });
+
+    const unsubscribe = state.subscribeNetwork?.(batcher.schedule);
+
+    return () => {
+      batcher.cancel();
+      unsubscribe?.();
     };
-
-    const unsubscribe = state.subscribeNetwork?.(updateNetworks);
-
-    return unsubscribe;
   }, []);
 
   const clearNetworks = () => {

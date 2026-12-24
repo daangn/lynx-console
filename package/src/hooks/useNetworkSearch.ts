@@ -142,6 +142,7 @@ export function useNetworkSearch(
           tab: activeMatch.tab,
           nodeKey: activeMatch.nodeKey,
           index: activeIndex,
+          query: searchQuery,
         }
       : null,
   );
